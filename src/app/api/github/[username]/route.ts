@@ -1,0 +1,28 @@
+import { NextResponse } from "next/server";
+import { fetchGitHubWrapped } from "@/lib/github";
+
+export async function GET(
+  request: Request,
+  context: { params: Promise<{ username: string }> }
+) {
+  const { username } = await context.params;
+  const { searchParams } = new URL(request.url);
+  const range = searchParams.get("range") === "all" ? "all" : "2026";
+
+  if (!username || username.trim().length === 0) {
+    return NextResponse.json(
+      { error: "Username is required." },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const data = await fetchGitHubWrapped(username, range);
+    return NextResponse.json(data);
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : "Failed to fetch GitHub data.";
+    const status = message.includes("not found") ? 404 : 500;
+    return NextResponse.json({ error: message }, { status });
+  }
+}
