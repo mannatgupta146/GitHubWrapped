@@ -2,6 +2,10 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import BeyondTheNumbers from "@/app/compare/_components/BeyondTheNumbers";
+import BranchTimeline from "@/app/compare/_components/BranchTimeline";
+import QuickMatchups from "@/app/compare/_components/QuickMatchups";
+import ContributionWorld from "@/app/compare/_components/scenes/ContributionWorld";
 import Navbar from "@/components/layout/Navbar";
 import TerminalLoader from "@/components/ui/TerminalLoader";
 import type { GitHubWrappedData } from "@/types/github";
@@ -176,8 +180,43 @@ function CompareContent() {
           </div>
         )}
 
+        {!result && (
+          <div className="space-y-12">
+            <ContributionWorld
+              nameA="Alex Morgan"
+              nameB="Jordan Lee"
+              activityA={[3, 5, 8, 4, 9, 6, 12, 7, 10, 8, 14, 11]}
+              activityB={[6, 4, 5, 9, 7, 11, 8, 6, 9, 12, 7, 10]}
+              isSample
+            />
+            <BeyondTheNumbers
+              nameA="@alexcodes"
+              nameB="@jordanbuilds"
+              metrics={[
+                { id: "active", label: "Active Days", a: 284, b: 241 },
+                { id: "streak", label: "Longest Streak", a: 124, b: 168, suffix: "d" },
+                { id: "repos", label: "Repositories", a: 32, b: 24 },
+                { id: "stars", label: "Stars Earned", a: 342, b: 486 },
+              ]}
+            />
+            <BranchTimeline
+              nameA="Alex Morgan"
+              nameB="Jordan Lee"
+              activityA={[3, 5, 8, 4, 9, 6, 12, 7, 10, 8, 14, 11]}
+              activityB={[6, 4, 5, 9, 7, 11, 8, 6, 9, 12, 7, 10]}
+            />
+            <QuickMatchups range={range} />
+          </div>
+        )}
+
         {result && (
           <div className="space-y-14">
+            <ContributionWorld
+              nameA={`@${result.a.username}`}
+              nameB={`@${result.b.username}`}
+              activityA={result.a.monthlyActivity}
+              activityB={result.b.monthlyActivity}
+            />
             {/* Sticky Section Sub-Nav */}
             <nav className="sticky top-14 z-20 flex gap-6 border-b border-[#d0d7de] bg-[#f6f8fa]/95 py-3 text-xs font-medium backdrop-blur-md dark:border-[#30363d] dark:bg-[#0d1117]/95">
               {[
