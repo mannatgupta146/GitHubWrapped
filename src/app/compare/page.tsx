@@ -2,8 +2,8 @@
 
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Navbar from "@/components/Navbar";
-import TerminalLoader from "@/components/TerminalLoader";
+import Navbar from "@/components/layout/Navbar";
+import TerminalLoader from "@/components/ui/TerminalLoader";
 import type { GitHubWrappedData } from "@/types/github";
 
 const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];

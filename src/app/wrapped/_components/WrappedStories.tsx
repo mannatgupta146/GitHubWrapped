@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Navbar from "@/components/Navbar";
+import Navbar from "@/components/layout/Navbar";
 import type { GitHubWrappedData } from "@/types/github";
 
 const SLIDE_DURATION_MS = 6500;

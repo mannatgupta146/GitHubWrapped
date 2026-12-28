@@ -27,6 +27,15 @@ export default function UsernameForm() {
     const trimmed = username.trim();
     if (!trimmed) return;
     setLoading(true);
+    try {
+      const prev = JSON.parse(
+        localStorage.getItem("recent_wrapped") ?? "[]"
+      ) as string[];
+      const next = Array.from(new Set([trimmed, ...prev])).slice(0, 20);
+      localStorage.setItem("recent_wrapped", JSON.stringify(next));
+    } catch {
+      // ignore storage errors
+    }
     const s = range === "all" ? "all" : range === "2025" ? "2025" : "year";
     router.push(`/?u=${encodeURIComponent(trimmed)}&s=${s}`);
   };

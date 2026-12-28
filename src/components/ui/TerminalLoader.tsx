@@ -2,14 +2,6 @@
 
 import { useEffect, useState } from "react";
 
-const STEPS = [
-  "Connecting to GitHub...",
-  "Fetching public repositories...",
-  "Reading contribution history...",
-  "Analyzing programming languages...",
-  "Calculating activity patterns...",
-];
-
 export default function TerminalLoader({
   username,
   range = "2026",
@@ -18,13 +10,21 @@ export default function TerminalLoader({
   range?: string;
 }) {
   const [stepIdx, setStepIdx] = useState(0);
+  const tag = range === "all" ? "all-time" : range;
+  const steps = [
+    `git checkout -b wrapped-${tag}`,
+    `git fetch origin --range=${tag}`,
+    "git add .",
+    `git commit -m "build: compile ${tag} stats"`,
+    `git push origin wrapped-${tag}`,
+  ];
 
   useEffect(() => {
     const id = setInterval(() => {
-      setStepIdx((prev) => (prev < STEPS.length - 1 ? prev + 1 : prev));
+      setStepIdx((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
     }, 350);
     return () => clearInterval(id);
-  }, []);
+  }, [steps.length]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-[#f6f8fa] p-6 dark:bg-[#0d1117]">
@@ -37,7 +37,7 @@ export default function TerminalLoader({
           <p className="text-[#1a7f37] dark:text-[#3fb950]">
             $ git wrapped {username ? `--user ${username} ` : ""}--year {range}
           </p>
-          {STEPS.slice(0, stepIdx + 1).map((line, i) => (
+          {steps.slice(0, stepIdx + 1).map((line, i) => (
             <p
               key={line}
               className={

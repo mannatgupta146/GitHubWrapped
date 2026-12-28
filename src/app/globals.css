@@ -57,3 +57,20 @@ input:-webkit-autofill:focus {
 .animate-hero-float {
   animation: hero-float 5s ease-in-out infinite;
 }
+
+@keyframes marquee-scroll {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  animation: marquee-scroll 28s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}

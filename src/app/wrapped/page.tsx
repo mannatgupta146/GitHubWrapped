@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import WrappedStories from "@/components/WrappedStories";
+import WrappedStories from "@/app/wrapped/_components/WrappedStories";
 import type { GitHubWrappedData } from "@/types/github";
 
 export default function WrappedRoutePage() {

@@ -3,14 +3,15 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import ContributionCanvas3D from "@/components/ContributionCanvas3D";
-import HeadToHead from "@/components/HeadToHead";
-import HeroPreviewCard from "@/components/HeroPreviewCard";
-import Navbar from "@/components/Navbar";
-import TerminalLoader from "@/components/TerminalLoader";
-import UsernameForm from "@/components/UsernameForm";
-import WrappedStories from "@/components/WrappedStories";
+import HeadToHead from "@/app/compare/_components/HeadToHead";
+import HeroPreviewCard from "@/app/(home)/_components/HeroPreviewCard";
+import RecentWrappedMarquee from "@/app/(home)/_components/RecentWrappedMarquee";
+import UsernameForm from "@/app/(home)/_components/UsernameForm";
+import ContributionCanvas3D from "@/app/wrapped/_components/ContributionCanvas3D";
+import WrappedStories from "@/app/wrapped/_components/WrappedStories";
 import type { GitHubWrappedData } from "@/types/github";
+import Navbar from "@/components/layout/Navbar";
+import TerminalLoader from "@/components/ui/TerminalLoader";
 
 function HomeContent() {
   const searchParams = useSearchParams();
@@ -106,6 +107,7 @@ function HomeContent() {
 
       {/* Main Content */}
       <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center space-y-16 px-8 py-14 sm:px-12">
+        <RecentWrappedMarquee />
 
         {/* Featured Profiles */}
         <section className="space-y-6">

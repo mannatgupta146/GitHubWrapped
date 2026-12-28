@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { fetchGitHubWrapped } from "@/lib/github";
+import { recordWrappedUser } from "@/lib/mongodb";
 
 export async function GET(
   request: Request,
@@ -20,6 +21,7 @@ export async function GET(
 
   try {
     const data = await fetchGitHubWrapped(username, range);
+    await recordWrappedUser(data.username);
     return NextResponse.json(data);
   } catch (error) {
     const message =
