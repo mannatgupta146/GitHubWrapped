@@ -31,7 +31,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body
+        suppressHydrationWarning
+        className="flex min-h-full flex-col bg-[#f6f8fa] text-[#1f2328] overscroll-none transition-colors duration-300 dark:bg-[#0d1117] dark:text-[#e6edf3]"
+      >
+        {children}
+      </body>
     </html>
   );
 }

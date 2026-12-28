@@ -7,7 +7,9 @@ export async function GET(
 ) {
   const { username } = await context.params;
   const { searchParams } = new URL(request.url);
-  const range = searchParams.get("range") === "all" ? "all" : "2026";
+  const rangeParam = searchParams.get("range");
+  const range =
+    rangeParam === "all" ? "all" : rangeParam === "2025" ? "2025" : "2026";
 
   if (!username || username.trim().length === 0) {
     return NextResponse.json(

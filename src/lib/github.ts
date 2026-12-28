@@ -139,7 +139,7 @@ function getCodingVibe(
 
 export async function fetchGitHubWrapped(
   username: string,
-  range: "2026" | "all" = "2026"
+  range: "2026" | "2025" | "all" = "2026"
 ): Promise<GitHubWrappedData> {
   const cleanUsername = username.trim();
   const headers: HeadersInit = {
@@ -171,6 +171,8 @@ export async function fetchGitHubWrapped(
     for (let y = startYear; y <= currentYear; y++) {
       contribYears.push(y);
     }
+  } else if (range === "2025") {
+    contribYears.push(2025);
   } else {
     contribYears.push(currentYear);
   }
@@ -332,7 +334,7 @@ export async function fetchGitHubWrapped(
   );
 
   return {
-    rangeLabel: range === "all" ? "All Time" : "2026",
+    rangeLabel: range === "all" ? "All Time" : range,
     username: user.login,
     name: user.name ?? user.login,
     avatarUrl: user.avatar_url,
