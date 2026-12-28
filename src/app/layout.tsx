@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import ScrollIndicator from "@/components/ui/ScrollIndicator";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -35,6 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         suppressHydrationWarning
         className="flex min-h-full flex-col bg-[#f6f8fa] text-[#1f2328] overscroll-none transition-colors duration-300 dark:bg-[#0d1117] dark:text-[#e6edf3]"
       >
+        <ScrollIndicator />
         {children}
       </body>
     </html>

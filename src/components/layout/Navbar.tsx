@@ -39,16 +39,18 @@ export default function Navbar() {
               <Link
                 key={link.href}
                 href={link.href}
-                className={`relative rounded-md px-3 py-1.5 text-xs font-medium transition-all duration-200 active:scale-95 ${
+                className={`group relative px-2 py-1.5 text-xs font-medium transition-colors duration-200 active:scale-95 ${
                   active
-                    ? "bg-[#eaeef2]/70 text-[#1f2328] dark:bg-[#1c2128] dark:text-[#e6edf3]"
-                    : "text-[#656d76] hover:bg-[#eaeef2]/40 hover:text-[#1f2328] dark:text-[#9198a1] dark:hover:bg-[#1c2128]/50 dark:hover:text-[#e6edf3]"
+                    ? "text-[#1f2328] dark:text-[#e6edf3]"
+                    : "text-[#656d76] hover:text-[#1f2328] dark:text-[#9198a1] dark:hover:text-[#e6edf3]"
                 }`}
               >
                 {link.label}
                 <span
-                  className={`absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-[#1a7f37] transition-all duration-200 dark:bg-[#3fb950] ${
-                    active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0"
+                  className={`absolute bottom-0 left-2 right-2 h-0.5 origin-left rounded-full transition-transform duration-300 ease-out ${
+                    active
+                      ? "scale-x-100 bg-[#1a7f37] dark:bg-[#3fb950]"
+                      : "scale-x-0 bg-[#656d76]/50 group-hover:scale-x-100 dark:bg-[#9198a1]/50"
                   }`}
                 />
               </Link>

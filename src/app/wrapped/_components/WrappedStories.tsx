@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import Navbar from "@/components/layout/Navbar";
+import LanguageBadge from "@/components/ui/LanguageBadge";
 import type { GitHubWrappedData } from "@/types/github";
 
 const SLIDE_DURATION_MS = 6500;
@@ -307,7 +308,10 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
                   {data.topLanguages.map((lang) => (
                     <div key={lang.name} className="space-y-1">
                       <div className="flex justify-between font-mono text-xs">
-                        <span>{lang.name}</span>
+                        <span className="flex items-center gap-2">
+                          <LanguageBadge name={lang.name} color={lang.color} />
+                          {lang.name}
+                        </span>
                         <span className="text-[#656d76] dark:text-[#9198a1]">
                           {lang.percentage}%
                         </span>
