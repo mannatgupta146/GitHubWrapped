@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import HeadToHead from "@/app/compare/_components/HeadToHead";
+import CompareShowcase from "@/app/(home)/_components/compare-showcase/CompareShowcase";
 import HeroPreviewCard from "@/app/(home)/_components/HeroPreviewCard";
 import RecapCard from "@/app/(home)/_components/RecapCard";
 import RecentWrappedMarquee from "@/app/(home)/_components/RecentWrappedMarquee";
@@ -150,7 +150,7 @@ function HomeContent() {
           </div>
         </section>
 
-        <HeadToHead />
+        <CompareShowcase />
       </main>
 
       <footer className="border-t border-[#d0d7de] bg-[#f6f8fa] px-6 py-4 text-center text-xs text-[#656d76] dark:border-[#30363d] dark:bg-[#010409] dark:text-[#8b949e]">

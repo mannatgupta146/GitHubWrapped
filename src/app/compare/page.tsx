@@ -51,8 +51,8 @@ function CompareContent() {
     setError(null);
 
     Promise.all([
-      fetch(`/api/github/${encodeURIComponent(aParam)}?range=${selectedRange}`),
-      fetch(`/api/github/${encodeURIComponent(bParam)}?range=${selectedRange}`),
+      fetch(`/api/github/${encodeURIComponent(aParam)}?range=${selectedRange}&source=compare`),
+      fetch(`/api/github/${encodeURIComponent(bParam)}?range=${selectedRange}&source=compare`),
     ])
       .then(async ([resA, resB]) => {
         const [jsonA, jsonB] = await Promise.all([resA.json(), resB.json()]);

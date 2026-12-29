@@ -4,18 +4,20 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 
 export default function RecentWrappedMarquee() {
-  const [devs, setDevs] = useState<string[]>(["mannatgupta146"]);
+  const [devs, setDevs] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch("/api/recent")
+    fetch("/api/recent", { cache: "no-store" })
       .then((r) => r.json())
       .then((json) => {
-        if (Array.isArray(json.users) && json.users.length > 0) {
+        if (Array.isArray(json.users)) {
           setDevs(json.users);
         }
       })
       .catch(() => {});
   }, []);
+
+  if (devs.length === 0) return null;
 
   const shouldScroll = devs.length >= 6;
   const items = shouldScroll ? [...devs, ...devs] : devs;

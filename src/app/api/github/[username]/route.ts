@@ -19,9 +19,13 @@ export async function GET(
     );
   }
 
+  const source = searchParams.get("source");
+
   try {
     const data = await fetchGitHubWrapped(username, range);
-    void recordWrappedUser(data.username).catch(() => {});
+    if (source !== "compare") {
+      await recordWrappedUser(data.username);
+    }
     return NextResponse.json(data);
   } catch (error) {
     const message =
