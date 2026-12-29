@@ -20,6 +20,17 @@ const CHAPTERS = [
   { id: "08", title: "Final commit", tag: "SUMMARY" },
 ];
 
+const SLIDE_BG = [
+  "bg-gradient-to-br from-[#1e1b4b] via-[#0d1117] to-[#3b0764] text-[#f0f6fc]",
+  "bg-gradient-to-b from-[#071a12] to-[#0d1117] text-[#f0f6fc]",
+  "bg-[#f5f2eb] text-[#1f2328]",
+  "bg-gradient-to-br from-[#1e3a8a] to-[#0f172a] text-[#f0f6fc]",
+  "bg-gradient-to-br from-[#311042] to-[#13111c] text-[#f0f6fc]",
+  "bg-gradient-to-b from-[#090d1f] to-[#111827] text-[#f0f6fc]",
+  "bg-gradient-to-br from-[#7c2d12] via-[#1c1917] to-[#0d1117] text-[#f0f6fc]",
+  "bg-gradient-to-br from-[#1e1b4b] via-[#0d1117] to-[#1f122b] text-[#f0f6fc]",
+];
+
 export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [progress, setProgress] = useState(0);
@@ -37,6 +48,133 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
     setCurrentSlide((prev) => (prev > 0 ? prev - 1 : 0));
     setProgress(0);
   }, []);
+
+  const downloadWrappedCard = useCallback(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1080;
+    canvas.height = 1920;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // Backdrop gradient (dark with subtle indigo/emerald glow)
+    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+    grad.addColorStop(0, "#1e1b4b");
+    grad.addColorStop(0.5, "#0d1117");
+    grad.addColorStop(1, "#1f122b");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // Top backdrop header
+    ctx.fillStyle = "#c9d1d9";
+    ctx.font = "500 28px sans-serif";
+    ctx.fillText("That's a wrap", 80, 96);
+    ctx.textAlign = "right";
+    ctx.fillText(data.rangeLabel, canvas.width - 80, 96);
+    ctx.textAlign = "left";
+
+    // Cream paper receipt card
+    const rx = 80;
+    const ry = 140;
+    const rw = canvas.width - 160;
+    const rh = 1620;
+    ctx.fillStyle = "#f5f2eb";
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, rw, rh, 28);
+    ctx.fill();
+
+    // Receipt title
+    ctx.fillStyle = "#1f2328";
+    ctx.font = "900 72px sans-serif";
+    ctx.fillText("GitHub wrapped", rx + 56, ry + 112);
+    ctx.fillText(data.rangeLabel, rx + 56, ry + 190);
+
+    ctx.fillStyle = "#1a7f37";
+    ctx.font = "600 30px monospace";
+    ctx.fillText(`@${data.username}`, rx + 56, ry + 244);
+
+    // Dashed divider
+    ctx.strokeStyle = "#c7c2b8";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(rx + 56, ry + 280);
+    ctx.lineTo(rx + rw - 56, ry + 280);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Stats rows with dotted leader
+    const rows = [
+      ["Active Days", `${data.activeDays}d`],
+      ["Best Streak", `${data.bestStreak}d`],
+      ["Public Repos", data.publicRepos.toLocaleString()],
+      ["Lifetime Stars", data.totalStars.toLocaleString()],
+      ["Top Language", data.topLanguages[0]?.name ?? "N/A"],
+      ["Peak Hour", data.peakHourLabel],
+      ["Busiest Month", data.busiestMonth],
+      ["Personality", data.codingVibe],
+    ];
+
+    rows.forEach(([label, val], idx) => {
+      const y = ry + 360 + idx * 96;
+      ctx.fillStyle = "#656d76";
+      ctx.font = "500 30px monospace";
+      ctx.textAlign = "left";
+      ctx.fillText(label, rx + 56, y);
+
+      ctx.fillStyle = "#1f2328";
+      ctx.font = "700 32px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(val, rx + rw - 56, y);
+      ctx.textAlign = "left";
+    });
+
+    // Dashed divider above total
+    ctx.strokeStyle = "#c7c2b8";
+    ctx.lineWidth = 2;
+    ctx.setLineDash([8, 8]);
+    ctx.beginPath();
+    ctx.moveTo(rx + 56, ry + 1140);
+    ctx.lineTo(rx + rw - 56, ry + 1140);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Total Contributions
+    ctx.fillStyle = "#656d76";
+    ctx.font = "700 28px monospace";
+    ctx.fillText("TOTAL CONTRIBUTIONS", rx + 56, ry + 1225);
+
+    ctx.fillStyle = "#1f2328";
+    ctx.font = "900 76px monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(data.totalContributions.toLocaleString(), rx + rw - 56, ry + 1235);
+    ctx.textAlign = "left";
+
+    // Barcode
+    const bars = [4, 2, 3, 2, 6, 2, 3, 4, 2, 3, 2, 2, 4, 3, 2, 6, 3, 2, 3, 4, 2, 3, 2, 4, 2, 3, 3, 2, 4, 2];
+    let bx = rx + 56;
+    const by = ry + 1310;
+    ctx.fillStyle = "#1f2328";
+    bars.forEach((w) => {
+      ctx.fillRect(bx, by, w * 4, 130);
+      bx += w * 4 + 8;
+    });
+
+    ctx.fillStyle = "#656d76";
+    ctx.font = "600 24px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("THANK YOU FOR BUILDING · KEEP THIS RECEIPT", canvas.width / 2, ry + 1500);
+
+    // Bottom backdrop footer
+    ctx.fillStyle = "#8b949e";
+    ctx.font = "500 24px monospace";
+    ctx.fillText("github-wrapped · Public GitHub activity", canvas.width / 2, 1840);
+    ctx.textAlign = "left";
+
+    const link = document.createElement("a");
+    link.download = `github-wrapped-${data.username}.png`;
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+  }, [data]);
 
   useEffect(() => {
     if (isPaused) return;
@@ -114,8 +252,22 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
           })}
         </aside>
 
-        {/* Center Stage */}
-        <section className="relative flex min-h-135 w-full flex-1 flex-col justify-between overflow-hidden rounded-xl border border-[#d0d7de] bg-[#ffffff] p-6 shadow-sm dark:border-[#30363d] dark:bg-[#151b23] sm:p-10">
+        {/* Center Stage — 9:16 Poster with Left/Right Prev & Next */}
+        <div className="mx-auto flex items-center gap-4">
+          <button
+            type="button"
+            aria-label="Previous chapter"
+            onClick={prevSlide}
+            disabled={currentSlide === 0}
+            className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#d0d7de] bg-[#ffffff] font-mono text-sm font-bold text-[#1f2328] transition hover:bg-[#eaeef2] disabled:opacity-35 sm:inline-flex dark:border-[#30363d] dark:bg-[#151b23] dark:text-[#e6edf3] dark:hover:bg-[#1c2128]"
+          >
+            &lt;
+          </button>
+        <section
+          className={`relative flex aspect-9/16 h-[calc(100vh-10rem)] max-h-172 w-auto max-w-full flex-col justify-between overflow-hidden rounded-2xl border border-[#d0d7de] p-5 shadow-lg transition-colors duration-500 dark:border-[#30363d] sm:p-6 ${
+            SLIDE_BG[currentSlide] ?? SLIDE_BG[0]
+          }`}
+        >
           {/* Progress Bars */}
           <div className="relative z-20 space-y-3">
             <div className="flex gap-1">
@@ -142,18 +294,13 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
               <span>
                 {chapter.id} / {chapter.tag}
               </span>
-              <div className="flex items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsPaused((p) => !p)}
-                  className="cursor-pointer rounded-md border border-[#d0d7de] bg-[#f6f8fa] px-2.5 py-0.5 font-sans text-xs font-medium text-[#1f2328] transition hover:bg-[#eaeef2] dark:border-[#30363d] dark:bg-[#1c2128] dark:text-[#e6edf3] dark:hover:bg-[#30363d]"
-                >
-                  {isPaused ? "Play" : "Pause"}
-                </button>
-                <span>
-                  {currentSlide + 1} / {totalSlides}
-                </span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setIsPaused((p) => !p)}
+                className="cursor-pointer rounded-md border border-[#d0d7de] bg-[#f6f8fa] px-2.5 py-0.5 font-sans text-xs font-medium text-[#1f2328] transition hover:bg-[#eaeef2] dark:border-[#30363d] dark:bg-[#1c2128] dark:text-[#e6edf3] dark:hover:bg-[#30363d]"
+              >
+                {isPaused ? "Play" : "Pause"}
+              </button>
             </div>
           </div>
 
@@ -216,7 +363,7 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
                 <div className="grid grid-cols-3 gap-3 pt-2 font-mono">
                   <div className="rounded-lg border border-[#d0d7de] bg-[#f6f8fa] p-3 dark:border-[#30363d] dark:bg-[#1c2128]">
                     <p className="text-lg font-bold">{data.commitsCount}</p>
-                    <p className="text-[11px] text-[#656d76] dark:text-[#9198a1]">
+                    <p className="text-xs text-[#656d76] dark:text-[#9198a1]">
                       Recent commits
                     </p>
                   </div>
@@ -224,7 +371,7 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
                     <p className="text-lg font-bold text-[#8250df] dark:text-[#a371f7]">
                       {data.prsCount}
                     </p>
-                    <p className="text-[11px] text-[#656d76] dark:text-[#9198a1]">
+                    <p className="text-xs text-[#656d76] dark:text-[#9198a1]">
                       Pull requests
                     </p>
                   </div>
@@ -232,7 +379,7 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
                     <p className="text-lg font-bold text-[#0969da] dark:text-[#58a6ff]">
                       {data.followers.toLocaleString()}
                     </p>
-                    <p className="text-[11px] text-[#656d76] dark:text-[#9198a1]">
+                    <p className="text-xs text-[#656d76] dark:text-[#9198a1]">
                       Followers
                     </p>
                   </div>
@@ -241,13 +388,22 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
             )}
 
             {currentSlide === 2 && (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <p className="text-sm text-[#656d76] dark:text-[#9198a1]">
                   Longest unbroken chain
                 </p>
                 <p className="font-mono text-6xl font-black tabular-nums text-[#1a7f37] dark:text-[#3fb950]">
                   {data.bestStreak} days
                 </p>
+                <div className="flex items-center gap-1.5 py-1">
+                  {Array.from({ length: 12 }, (_, i) => (
+                    <span
+                      key={i}
+                      className="h-7 flex-1 rounded-xs bg-[#1a7f37] dark:bg-[#3fb950]"
+                      style={{ opacity: 0.35 + (i / 11) * 0.65 }}
+                    />
+                  ))}
+                </div>
                 <p className="text-sm text-[#656d76] dark:text-[#9198a1]">
                   Consecutive days with public contributions on GitHub.
                 </p>
@@ -414,89 +570,98 @@ export default function WrappedStories({ data }: { data: GitHubWrappedData }) {
             )}
 
             {currentSlide === 7 && (
-              <div className="mx-auto max-w-sm space-y-3">
-                <div className="rounded-lg border border-[#d0d7de] bg-[#f6f8fa] p-5 text-[#1f2328] dark:border-[#30363d] dark:bg-[#1c2128] dark:text-[#e6edf3]">
-                  <div className="flex items-center gap-3 border-b border-dashed border-[#d0d7de] pb-3 dark:border-[#30363d]">
+              <div className="mx-auto w-full max-w-sm space-y-2.5">
+                <div className="rounded-xl border border-[#d0d7de] bg-[#f5f2eb] p-4 text-[#1f2328] shadow-xl">
+                  <div className="flex items-start justify-between border-b border-dashed border-[#c7c2b8] pb-2.5">
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs font-semibold uppercase tracking-wider text-[#656d76]">
+                        That&apos;s a wrap · {data.rangeLabel}
+                      </p>
+                      <h3 className="text-xl font-black tracking-tight text-[#1f2328]">
+                        GitHub wrapped
+                      </h3>
+                      <p className="truncate font-mono text-xs font-semibold text-[#1a7f37]">
+                        @{data.username}
+                      </p>
+                    </div>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={data.avatarUrl}
                       alt={data.name}
-                      className="h-10 w-10 rounded-md border border-[#d0d7de] dark:border-[#30363d]"
+                      className="h-9 w-9 shrink-0 rounded-lg border border-[#d0d7de] object-cover"
                     />
-                    <div className="min-w-0">
-                      <h3 className="truncate text-sm font-bold">
-                        GitHub Wrapped · {data.rangeLabel}
-                      </h3>
-                      <p className="truncate font-mono text-xs text-[#656d76] dark:text-[#9198a1]">
-                        @{data.username}
-                      </p>
-                    </div>
                   </div>
-                  <div className="space-y-1.5 py-3 font-mono text-xs">
+                  <div className="space-y-1 py-2.5 font-mono text-xs">
                     {[
-                      ["Active Days", `${data.activeDays}`],
+                      ["Active Days", `${data.activeDays}d`],
                       ["Best Streak", `${data.bestStreak}d`],
-                      ["Public Repos", `${data.publicRepos}`],
+                      ["Public Repos", data.publicRepos.toLocaleString()],
                       ["Lifetime Stars", data.totalStars.toLocaleString()],
                       ["Top Language", data.topLanguages[0]?.name ?? "N/A"],
+                      ["Peak Hour", data.peakHourLabel],
+                      ["Busiest Month", data.busiestMonth],
                       ["Personality", data.codingVibe],
                     ].map(([k, v]) => (
-                      <div key={k} className="flex justify-between">
-                        <span className="text-[#656d76] dark:text-[#9198a1]">
-                          {k}
-                        </span>
-                        <span className="font-semibold">{v}</span>
+                      <div key={k} className="flex items-center gap-2">
+                        <span className="text-[#656d76]">{k}</span>
+                        <span className="flex-1 border-b border-dotted border-[#c7c2b8]" />
+                        <span className="font-bold text-[#1f2328]">{v}</span>
                       </div>
                     ))}
                   </div>
-                </div>
-                <div className="relative z-20 flex justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      const text = `GitHub Wrapped (${data.rangeLabel}) @${data.username}\nActive Days: ${data.activeDays} | Streak: ${data.bestStreak}d | Repos: ${data.publicRepos} | Stars: ${data.totalStars}`;
-                      navigator.clipboard?.writeText(text);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 2000);
-                    }}
-                    className="cursor-pointer rounded-md border border-[#d0d7de] bg-[#ffffff] px-4 py-2 text-xs font-semibold transition hover:bg-[#eaeef2] dark:border-[#30363d] dark:bg-[#1c2128] dark:hover:bg-[#30363d]"
-                  >
-                    {copied ? "Copied!" : "Copy Summary"}
-                  </button>
-                  <Link
-                    href="/"
-                    className="rounded-md bg-[#1f883d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1a7f37] dark:bg-[#238636] dark:hover:bg-[#2ea043]"
-                  >
-                    New Search
-                  </Link>
+                  <div className="flex items-baseline justify-between border-t border-dashed border-[#c7c2b8] pt-2.5">
+                    <span className="font-mono text-xs font-bold uppercase tracking-wider text-[#656d76]">
+                      Total
+                    </span>
+                    <span className="font-mono text-2xl font-black tabular-nums text-[#1f2328]">
+                      {data.totalContributions.toLocaleString()}
+                    </span>
+                  </div>
+                  <div className="mt-2.5 flex h-5 items-stretch justify-between gap-0.5 opacity-85">
+                    {[3, 1, 2, 1, 4, 1, 2, 3, 1, 2, 1, 1, 3, 2, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 1, 2, 2, 1, 3, 1].map(
+                      (w, idx) => (
+                        <span
+                          key={idx}
+                          className="bg-[#1f2328]"
+                          style={{ width: `${w * 2}px` }}
+                        />
+                      )
+                    )}
+                  </div>
                 </div>
               </div>
             )}
           </div>
 
-          {/* Bottom Controls */}
-          <div className="relative z-20 flex items-center justify-between text-xs text-[#656d76] dark:text-[#9198a1]">
-            <button
-              type="button"
-              onClick={prevSlide}
-              disabled={currentSlide === 0}
-              className="cursor-pointer disabled:opacity-40"
-            >
-              ← Prev
-            </button>
-            <span className="font-mono text-[11px]">
-              Use ← / → keys or Space
-            </span>
-            <button
-              type="button"
-              onClick={nextSlide}
-              disabled={currentSlide === totalSlides - 1}
-              className="cursor-pointer disabled:opacity-40"
-            >
-              Next →
-            </button>
-          </div>
         </section>
+
+          <button
+            type="button"
+            aria-label="Next chapter"
+            onClick={nextSlide}
+            disabled={currentSlide === totalSlides - 1}
+            className="hidden h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[#d0d7de] bg-[#ffffff] font-mono text-sm font-bold text-[#1f2328] transition hover:bg-[#eaeef2] disabled:opacity-35 sm:inline-flex dark:border-[#30363d] dark:bg-[#151b23] dark:text-[#e6edf3] dark:hover:bg-[#1c2128]"
+          >
+            &gt;
+          </button>
+        </div>
+
+        {/* External Actions (available on all slides) */}
+        <div className="flex items-center justify-center gap-3">
+          <button
+            type="button"
+            onClick={downloadWrappedCard}
+            className="cursor-pointer rounded-md border border-[#d0d7de] bg-[#ffffff] px-4 py-2 text-xs font-semibold text-[#1f2328] transition hover:bg-[#eaeef2] dark:border-[#30363d] dark:bg-[#1c2128] dark:text-[#e6edf3] dark:hover:bg-[#30363d]"
+          >
+            Download Card
+          </button>
+          <Link
+            href="/wrapped"
+            className="rounded-md bg-[#1f883d] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1a7f37] dark:bg-[#238636] dark:hover:bg-[#2ea043]"
+          >
+            New Search
+          </Link>
+        </div>
       </main>
     </div>
   );
