@@ -7,6 +7,7 @@ import BranchTimeline from "@/app/compare/_components/BranchTimeline";
 import OverlapCalendar from "@/app/compare/_components/OverlapCalendar";
 import QuickMatchups from "@/app/compare/_components/QuickMatchups";
 import ContributionWorld from "@/app/compare/_components/scenes/ContributionWorld";
+import { TelemetrySection } from "@/app/compare/_components/telemetry/TelemetrySection";
 import Navbar from "@/components/layout/Navbar";
 import TerminalLoader from "@/components/ui/TerminalLoader";
 import type { GitHubWrappedData } from "@/types/github";
@@ -478,105 +479,8 @@ function CompareContent() {
               ))}
             </section>
 
-            {/* All GitHub Telemetry */}
-            <section className="space-y-6 rounded-xl border border-[#d0d7de] bg-[#ffffff] p-6 dark:border-[#30363d] dark:bg-[#151b23]">
-              <div className="flex items-center justify-between border-b border-[#d0d7de] pb-3 dark:border-[#30363d]">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#656d76] dark:text-[#9198a1]">
-                  Complete GitHub Telemetry
-                </span>
-                <div className="flex items-center gap-4 font-mono text-xs font-semibold">
-                  <span className="text-[#1a7f37] dark:text-[#3fb950]">
-                    @{result.a.username}
-                  </span>
-                  <span className="text-[#8250df] dark:text-[#a78bfa]">
-                    @{result.b.username}
-                  </span>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-                {[
-                  {
-                    group: "Activity & Rhythm",
-                    rows: [
-                      { term: "Active Days", a: `${result.a.activeDays}d`, b: `${result.b.activeDays}d` },
-                      { term: "Longest Streak", a: `${result.a.bestStreak}d`, b: `${result.b.bestStreak}d` },
-                      { term: "Busiest Month", a: result.a.busiestMonth, b: result.b.busiestMonth },
-                      { term: "Busiest Day", a: result.a.busiestWeekday, b: result.b.busiestWeekday },
-                      { term: "Peak Hour", a: result.a.peakHourLabel, b: result.b.peakHourLabel },
-                      { term: "Late Night", a: `${result.a.lateNightPct}%`, b: `${result.b.lateNightPct}%` },
-                    ],
-                  },
-                  {
-                    group: "Repositories & Impact",
-                    rows: [
-                      { term: "Public Repos", a: result.a.publicRepos.toLocaleString(), b: result.b.publicRepos.toLocaleString() },
-                      { term: "Lifetime Stars", a: result.a.totalStars.toLocaleString(), b: result.b.totalStars.toLocaleString() },
-                      { term: "Lifetime Forks", a: result.a.totalForks.toLocaleString(), b: result.b.totalForks.toLocaleString() },
-                      { term: "Followers", a: result.a.followers.toLocaleString(), b: result.b.followers.toLocaleString() },
-                      { term: "Following", a: result.a.following.toLocaleString(), b: result.b.following.toLocaleString() },
-                    ],
-                  },
-                  {
-                    group: "Collaboration & Tenure",
-                    rows: [
-                      { term: "Recent Commits", a: result.a.commitsCount.toLocaleString(), b: result.b.commitsCount.toLocaleString() },
-                      { term: "Pull Requests", a: result.a.prsCount.toLocaleString(), b: result.b.prsCount.toLocaleString() },
-                      { term: "Issues Opened", a: result.a.issuesCount.toLocaleString(), b: result.b.issuesCount.toLocaleString() },
-                      { term: "Years on GitHub", a: `${result.a.yearsOnGitHub}y`, b: `${result.b.yearsOnGitHub}y` },
-                    ],
-                  },
-                ].map((col) => (
-                  <div key={col.group} className="space-y-3">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[#1f2328] dark:text-[#e6edf3]">
-                      {col.group}
-                    </h3>
-                    <div className="divide-y divide-[#d0d7de] dark:divide-[#30363d]">
-                      {col.rows.map((r) => (
-                        <div
-                          key={r.term}
-                          className="grid grid-cols-3 items-center py-2 text-xs"
-                        >
-                          <span className="text-left font-mono font-bold tabular-nums text-[#1a7f37] dark:text-[#3fb950]">
-                            {r.a}
-                          </span>
-                          <span className="text-center text-[#656d76] dark:text-[#9198a1]">
-                            {r.term}
-                          </span>
-                          <span className="text-right font-mono font-bold tabular-nums text-[#8250df] dark:text-[#a78bfa]">
-                            {r.b}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Developer Identities */}
-            <section
-              id="identities"
-              className="grid grid-cols-1 gap-6 md:grid-cols-2"
-            >
-              {[result.a, result.b].map((dev, i) => (
-                <div
-                  key={`${i}-${dev.username}`}
-                  className="space-y-2 border-l-4 pl-5"
-                  style={{
-                    borderColor: i === 0 ? "#3fb950" : "#a78bfa",
-                  }}
-                >
-                  <p className="font-mono text-xs text-[#656d76] dark:text-[#9198a1]">
-                    @{dev.username}
-                  </p>
-                  <h3 className="text-2xl font-extrabold">{dev.codingVibe}</h3>
-                  <p className="text-sm text-[#656d76] dark:text-[#9198a1]">
-                    {dev.vibeReason}
-                  </p>
-                </div>
-              ))}
-            </section>
+            {/* All GitHub Telemetry — 6 Editorial Sections */}
+            <TelemetrySection a={result.a} b={result.b} range={range} />
           </div>
         )}
       </main>

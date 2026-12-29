@@ -12,7 +12,7 @@ interface WorldProps {
   isSample?: boolean;
 }
 
-type AtlasMode = "isometric" | "calendar" | "skyline";
+type AtlasMode = "isometric" | "calendar";
 
 const PALETTE_A_DARK = ["#202A26", "#244D38", "#357A50", "#55A875", "#8BD5A5"];
 const PALETTE_B_DARK = ["#282531", "#40345D", "#68518E", "#9278BD", "#C4AFE8"];
@@ -234,7 +234,6 @@ export default function ContributionWorld({
             [
               { id: "isometric", label: "Isometric" },
               { id: "calendar", label: "Calendar" },
-              { id: "skyline", label: "Skyline" },
             ] as const
           ).map((item) => (
             <button
@@ -253,11 +252,12 @@ export default function ContributionWorld({
         </div>
       </div>
 
-      {mode === "isometric" && (
-        <canvas ref={canvasRef} className="h-76 w-full sm:h-88" />
-      )}
+      <div className="flex min-h-84 flex-col justify-center sm:min-h-96">
+        {mode === "isometric" && (
+          <canvas ref={canvasRef} className="h-76 w-full sm:h-88" />
+        )}
 
-      {mode === "calendar" && (
+        {mode === "calendar" && (
         <div className="space-y-8">
           {[
             {
@@ -298,7 +298,7 @@ export default function ContributionWorld({
                       <span>Wed</span>
                       <span>Fri</span>
                     </div>
-                    <div className="grid flex-1 grid-flow-col grid-rows-7 gap-0.75">
+                    <div className="grid flex-1 grid-flow-col grid-rows-7 gap-0.75 p-1">
                       {Array.from({ length: 364 }).map((_, i) => {
                         const lvl =
                           dev.daily && dev.daily.length > 0
@@ -334,39 +334,8 @@ export default function ContributionWorld({
           ))}
 
         </div>
-      )}
-
-      {mode === "skyline" && (
-        <div className="grid grid-cols-12 items-end gap-2 pt-4">
-          {MONTH_LABELS.map((m, idx) => {
-            const hA = Math.max(
-              6,
-              Math.round(((activityA[idx] ?? 0) / maxMonthly) * 100)
-            );
-            const hB = Math.max(
-              6,
-              Math.round(((activityB[idx] ?? 0) / maxMonthly) * 100)
-            );
-            return (
-              <div key={m + idx} className="flex flex-col items-center gap-2">
-                <div className="flex h-36 w-full items-end justify-center gap-1">
-                  <div
-                    className="w-2.5 rounded-t-xs bg-[#3fb950]"
-                    style={{ height: `${hA}%` }}
-                  />
-                  <div
-                    className="w-2.5 rounded-t-xs bg-[#a78bfa]"
-                    style={{ height: `${hB}%` }}
-                  />
-                </div>
-                <span className="font-mono text-[10px] text-[#656d76] dark:text-[#8b949e]">
-                  {m}
-                </span>
-              </div>
-            );
-          })}
-        </div>
-      )}
+        )}
+      </div>
     </section>
   );
 }
