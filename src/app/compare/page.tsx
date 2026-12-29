@@ -7,6 +7,7 @@ import BranchTimeline from "@/app/compare/_components/BranchTimeline";
 import OverlapCalendar from "@/app/compare/_components/OverlapCalendar";
 import QuickMatchups from "@/app/compare/_components/QuickMatchups";
 import ContributionWorld from "@/app/compare/_components/scenes/ContributionWorld";
+import TechStackShowcase from "@/app/compare/_components/TechStackShowcase";
 import { TelemetrySection } from "@/app/compare/_components/telemetry/TelemetrySection";
 import Navbar from "@/components/layout/Navbar";
 import TerminalLoader from "@/components/ui/TerminalLoader";
@@ -171,7 +172,7 @@ function CompareContent() {
               disabled={!userA.trim() || !userB.trim()}
               className="h-11 cursor-pointer rounded-lg bg-[#1f883d] px-5 text-sm font-semibold text-white transition hover:bg-[#1a7f37] disabled:cursor-not-allowed disabled:opacity-60 dark:bg-[#238636] dark:hover:bg-[#2ea043]"
             >
-              Compare →
+              Compare
             </button>
           </form>
 
@@ -401,46 +402,14 @@ function CompareContent() {
               </div>
             </section>
 
-            {/* Languages DNA Fingerprint */}
-            <section
-              id="languages"
-              className="space-y-4 rounded-xl border border-[#d0d7de] bg-[#ffffff] p-6 dark:border-[#30363d] dark:bg-[#151b23]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#656d76] dark:text-[#9198a1]">
-                  Language DNA
-                </span>
-                {sharedLanguages.length > 0 && (
-                  <span className="font-mono text-xs text-[#39c5cf]">
-                    Shared: {sharedLanguages.join(" · ")}
-                  </span>
-                )}
-              </div>
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-                {[result.a, result.b].map((dev, idx) => (
-                  <div key={`${idx}-${dev.username}`} className="space-y-2">
-                    <p className="text-sm font-semibold">@{dev.username}</p>
-                    <div className="flex h-4 w-full overflow-hidden rounded-md bg-[#eaeef2] dark:bg-[#1c2128]">
-                      {dev.topLanguages.map((l) => (
-                        <div
-                          key={l.name}
-                          title={`${l.name} ${l.percentage}%`}
-                          style={{
-                            width: `${l.percentage}%`,
-                            backgroundColor: l.color,
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <p className="font-mono text-xs text-[#656d76] dark:text-[#9198a1]">
-                      {dev.topLanguages
-                        .map((l) => `${l.name} ${l.percentage}%`)
-                        .join(" · ")}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            </section>
+            {/* Developer Tech Stack Showcase */}
+            <TechStackShowcase
+              usernameA={result.a.username}
+              usernameB={result.b.username}
+              languagesA={result.a.topLanguages}
+              languagesB={result.b.topLanguages}
+              sharedLanguages={sharedLanguages}
+            />
 
             {/* All GitHub Telemetry — 6 Editorial Sections */}
             <TelemetrySection a={result.a} b={result.b} range={range} />

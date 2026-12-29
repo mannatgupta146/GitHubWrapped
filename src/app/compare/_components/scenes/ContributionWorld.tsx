@@ -337,6 +337,15 @@ export default function ContributionWorld({
                                   day: "numeric",
                                 })}`
                               : levelLabels[lvl] ?? "No commits";
+                          const col = Math.floor(i / 7);
+                          const row = i % 7;
+                          const alignCls =
+                            col <= 6
+                              ? "left-0"
+                              : col >= 44
+                                ? "right-0"
+                                : "left-1/2 -translate-x-1/2";
+                          const verticalCls = row <= 1 ? "top-full mt-2" : "bottom-full mb-2";
                           return (
                             <span
                               key={i}
@@ -348,7 +357,9 @@ export default function ContributionWorld({
                               style={{ backgroundColor: pal[lvl] }}
                             >
                               {isHovered && (
-                                <span className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#24292f] px-2.5 py-1 font-sans text-xs font-medium text-white shadow-md dark:bg-[#30363d]">
+                                <span
+                                  className={`pointer-events-none absolute z-30 whitespace-nowrap rounded-md bg-[#24292f] px-2.5 py-1 font-sans text-xs font-medium text-white shadow-md dark:bg-[#30363d] ${verticalCls} ${alignCls}`}
+                                >
                                   {tooltipText}
                                 </span>
                               )}
