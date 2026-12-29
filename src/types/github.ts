@@ -45,6 +45,8 @@ export interface GitHubWrappedData {
   busiestMonth: string;
   monthlyActivity: number[];
   dailyLevels: number[];
+  dailyCounts?: number[];
+  dailyDates?: string[];
   peakHour: number;
   peakHourLabel: string;
   busiestWeekday: string;

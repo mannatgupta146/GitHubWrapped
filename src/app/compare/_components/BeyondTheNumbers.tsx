@@ -54,38 +54,54 @@ export default function BeyondTheNumbers({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 items-end gap-8 rounded-xl border border-[#d0d7de] bg-[#ffffff] p-8 dark:border-[#30363d] dark:bg-[#161b22]">
-        <div className="flex flex-col items-center space-y-3">
-          <div className="flex h-36 w-20 items-end justify-center rounded-lg bg-[#f6f8fa] p-2 dark:bg-[#0d1117]">
-            <div
-              className="w-full rounded-md bg-[#1a7f37] transition-all duration-500 dark:bg-[#3fb950]"
-              style={{ height: `${active.a === 0 ? 0 : Math.max(8, aHeight)}%` }}
-            />
-          </div>
-          <p className="font-mono text-3xl font-black tabular-nums text-[#1a7f37] dark:text-[#3fb950]">
-            {active.a.toLocaleString()}
-            {active.suffix ?? ""}
-          </p>
-          <p className="font-mono text-xs text-[#656d76] dark:text-[#8b949e]">
-            {nameA}
-          </p>
-        </div>
-
-        <div className="flex flex-col items-center space-y-3">
-          <div className="flex h-36 w-20 items-end justify-center rounded-lg bg-[#f6f8fa] p-2 dark:bg-[#0d1117]">
-            <div
-              className="w-full rounded-md bg-[#8250df] transition-all duration-500 dark:bg-[#a78bfa]"
-              style={{ height: `${active.b === 0 ? 0 : Math.max(8, bHeight)}%` }}
-            />
-          </div>
-          <p className="font-mono text-3xl font-black tabular-nums text-[#8250df] dark:text-[#a78bfa]">
-            {active.b.toLocaleString()}
-            {active.suffix ?? ""}
-          </p>
-          <p className="font-mono text-xs text-[#656d76] dark:text-[#8b949e]">
-            {nameB}
-          </p>
-        </div>
+      <div className="grid grid-cols-1 gap-6 rounded-xl border border-[#d0d7de] bg-[#ffffff] p-6 sm:grid-cols-2 sm:p-8 dark:border-[#30363d] dark:bg-[#161b22]">
+        {[
+          {
+            name: nameA,
+            val: active.a,
+            pct: aHeight,
+            color: "#3fb950",
+            textCls: "text-[#1a7f37] dark:text-[#3fb950]",
+          },
+          {
+            name: nameB,
+            val: active.b,
+            pct: bHeight,
+            color: "#a78bfa",
+            textCls: "text-[#8250df] dark:text-[#a78bfa]",
+          },
+        ].map((dev) => {
+          const litSegments = dev.val === 0 ? 0 : Math.max(1, Math.round((dev.pct / 100) * 14));
+          return (
+            <div key={dev.name} className="space-y-4 rounded-lg border border-[#d0d7de]/70 bg-[#f6f8fa] p-5 dark:border-[#30363d] dark:bg-[#0d1117]">
+              <div className="flex items-baseline justify-between">
+                <p className="font-mono text-xs font-semibold text-[#656d76] dark:text-[#8b949e]">
+                  {dev.name}
+                </p>
+                <p className={`font-mono text-3xl font-black tabular-nums ${dev.textCls}`}>
+                  {dev.val.toLocaleString()}
+                  {active.suffix ?? ""}
+                </p>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: 14 }, (_, i) => {
+                  const isLit = i < litSegments;
+                  return (
+                    <span
+                      key={i}
+                      className="h-7 flex-1 rounded-xs transition-all duration-300"
+                      style={{
+                        backgroundColor: isLit ? dev.color : "#656d76",
+                        opacity: isLit ? 0.45 + (i / 13) * 0.55 : 0.14,
+                        transitionDelay: `${i * 20}ms`,
+                      }}
+                    />
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
       </div>
     </section>
   );

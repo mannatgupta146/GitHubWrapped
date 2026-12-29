@@ -283,15 +283,34 @@ export async function fetchGitHubWrapped(
       totalContributions += Number(m[1].replace(/,/g, ""));
     }
   }
+  const tooltipCounts = new Map<string, number>();
+  const tipRegex = /<tool-tip[^>]*for="([^"]+)"[^>]*>([^<]+)<\/tool-tip>/g;
+  let tipMatch: RegExpExecArray | null;
+  while ((tipMatch = tipRegex.exec(contribHtml)) !== null) {
+    const id = tipMatch[1];
+    const text = tipMatch[2].trim();
+    const numMatch = text.match(/^([\d,]+)\s+contribution/i);
+    tooltipCounts.set(id, numMatch ? Number(numMatch[1].replace(/,/g, "")) : 0);
+  }
+
   const contribDayKeys: string[] = [];
   const dailyLevels: number[] = [];
+  const dailyCounts: number[] = [];
+  const dailyDates: string[] = [];
   const contribMonthly = new Array<number>(12).fill(0);
-  const cellRegex = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="([0-4])"/g;
+  const cellRegex = /<td\b[^>]*>/g;
   let match: RegExpExecArray | null;
   while ((match = cellRegex.exec(contribHtml)) !== null) {
-    const dateStr = match[1];
-    const level = Number(match[2]);
+    const tag = match[0];
+    const dateMatch = tag.match(/data-date="(\d{4}-\d{2}-\d{2})"/);
+    const levelMatch = tag.match(/data-level="([0-4])"/);
+    if (!dateMatch || !levelMatch) continue;
+    const idMatch = tag.match(/\bid="([^"]+)"/);
+    const dateStr = dateMatch[1];
+    const level = Number(levelMatch[1]);
     dailyLevels.push(level);
+    dailyCounts.push(idMatch ? (tooltipCounts.get(idMatch[1]) ?? 0) : 0);
+    dailyDates.push(dateStr);
     if (level > 0) {
       contribDayKeys.push(dateStr);
       const monthIdx = Number(dateStr.slice(5, 7)) - 1;
@@ -376,6 +395,8 @@ export async function fetchGitHubWrapped(
     busiestMonth: MONTHS[busiestMonthIdx],
     monthlyActivity: finalMonthly,
     dailyLevels: dailyLevels.slice(-364),
+    dailyCounts: dailyCounts.slice(-364),
+    dailyDates: dailyDates.slice(-364),
     peakHour,
     peakHourLabel: formatHour(peakHour),
     busiestWeekday: WEEKDAYS[busiestWeekdayIdx],

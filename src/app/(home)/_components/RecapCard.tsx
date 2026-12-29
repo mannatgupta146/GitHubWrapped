@@ -72,7 +72,7 @@ export default function RecapCard({
                 return (
                   <span
                     key={i}
-                    className={`aspect-square rounded-[2px] transition-opacity duration-500 ${colors[lvl]} group-hover:opacity-100`}
+                    className={`aspect-square rounded-xs transition-opacity duration-500 ${colors[lvl]} group-hover:opacity-100`}
                   />
                 );
               })}
@@ -180,34 +180,32 @@ export default function RecapCard({
                   strokeWidth="2"
                   transform="rotate(-55 80 55)"
                 />
-                <circle cx="80" cy="55" r="18" fill="#18203d" stroke="#58a6ff" strokeWidth="1.5" />
-                <text
-                  x="80"
-                  y="59"
-                  textAnchor="middle"
-                  fill="#e6edf3"
-                  fontSize="11"
-                  fontWeight="bold"
-                  fontFamily="monospace"
-                >
-                  &lt;/&gt;
-                </text>
+                <circle cx="80" cy="55" r="14" fill="#18203d" stroke="#58a6ff" strokeWidth="1.5" />
+                <circle cx="80" cy="55" r="5" fill="#58a6ff" />
               </svg>
             </div>
 
             <div className="space-y-2">
               <p className="text-lg font-bold">Built for everyone.</p>
-              <div className="space-y-1 text-xs text-[#c9d1d9]">
+              <div className="space-y-1.5 text-xs text-[#c9d1d9]">
                 <p className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#f1e05a]" />
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-[#f1e05a] font-mono text-[9px] font-black text-[#0d1117]">
+                    JS
+                  </span>
                   JavaScript
                 </p>
                 <p className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#58a6ff]" />
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-[#3178c6] font-mono text-[9px] font-black text-white">
+                    TS
+                  </span>
                   TypeScript
                 </p>
                 <p className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-[#f0883e]" />
+                  <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-[#f05138] text-white">
+                    <svg viewBox="0 0 24 24" fill="currentColor" className="h-2.5 w-2.5">
+                      <path d="M21.985 16.597c.011-.037.022-.072.031-.11.964-3.64-.761-7.829-3.998-10.351 1.716 2.662 2.275 5.936 1.253 8.854-1.712-1.77-4.086-3.712-6.647-5.573 1.254 1.608 2.86 3.553 4.492 5.475-2.668-1.158-6.489-3.44-9.512-6.652 1.646 2.437 4.212 5.107 7.122 7.22-3.413-.265-7.446-1.992-10.453-4.962 2.279 3.635 6.469 6.625 11.154 7.589 1.622.334 3.237.392 4.756.219.992.64 2.133 1.483 2.942 2.587-.47-1.564-1.124-2.801-1.94-3.699.277-.194.539-.406.798-.597z" />
+                    </svg>
+                  </span>
                   Swift
                 </p>
               </div>

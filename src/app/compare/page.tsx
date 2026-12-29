@@ -119,7 +119,7 @@ function CompareContent() {
               spellCheck={false}
               value={userA}
               onChange={(e) => setUserA(e.target.value)}
-              placeholder="@developer-a"
+              placeholder="@you"
               className="h-11 min-w-40 flex-1 rounded-lg border border-[#d0d7de] bg-[#f6f8fa] px-3.5 text-sm outline-none focus:border-[#1a7f37] dark:border-[#30363d] dark:bg-[#0d1117] dark:focus:border-[#3fb950]"
             />
             <button
@@ -131,7 +131,7 @@ function CompareContent() {
               title="Swap developers"
               className="h-11 cursor-pointer rounded-lg border border-[#d0d7de] bg-[#f6f8fa] px-3 font-mono text-xs font-bold text-[#656d76] hover:text-[#1f2328] dark:border-[#30363d] dark:bg-[#0d1117] dark:text-[#9198a1] dark:hover:text-[#e6edf3]"
             >
-              VS ⇄
+              VS
             </button>
             <input
               type="text"
@@ -140,7 +140,7 @@ function CompareContent() {
               spellCheck={false}
               value={userB}
               onChange={(e) => setUserB(e.target.value)}
-              placeholder="@developer-b"
+              placeholder="@your-friend"
               className="h-11 min-w-40 flex-1 rounded-lg border border-[#d0d7de] bg-[#f6f8fa] px-3.5 text-sm outline-none focus:border-[#8250df] dark:border-[#30363d] dark:bg-[#0d1117] dark:focus:border-[#a78bfa]"
             />
             <div className="flex items-center gap-1 rounded-lg border border-[#d0d7de] bg-[#f6f8fa] p-1 dark:border-[#30363d] dark:bg-[#0d1117]">
@@ -192,15 +192,15 @@ function CompareContent() {
         {!result && (
           <div className="space-y-12">
             <ContributionWorld
-              nameA="Alex Morgan"
-              nameB="Jordan Lee"
+              nameA="You"
+              nameB="Your Friend"
               activityA={[3, 5, 8, 4, 9, 6, 12, 7, 10, 8, 14, 11]}
               activityB={[6, 4, 5, 9, 7, 11, 8, 6, 9, 12, 7, 10]}
               isSample
             />
             <BeyondTheNumbers
-              nameA="@alexcodes"
-              nameB="@jordanbuilds"
+              nameA="@you"
+              nameB="@your-friend"
               metrics={[
                 { id: "active", label: "Active Days", a: 284, b: 241 },
                 { id: "streak", label: "Longest Streak", a: 124, b: 168, suffix: "d" },
@@ -209,8 +209,8 @@ function CompareContent() {
               ]}
             />
             <BranchTimeline
-              nameA="Alex Morgan"
-              nameB="Jordan Lee"
+              nameA="You"
+              nameB="Your Friend"
               activityA={[3, 5, 8, 4, 9, 6, 12, 7, 10, 8, 14, 11]}
               activityB={[6, 4, 5, 9, 7, 11, 8, 6, 9, 12, 7, 10]}
             />
@@ -227,6 +227,10 @@ function CompareContent() {
               activityB={result.b.monthlyActivity}
               dailyA={result.a.dailyLevels}
               dailyB={result.b.dailyLevels}
+              dailyCountsA={result.a.dailyCounts}
+              dailyCountsB={result.b.dailyCounts}
+              dailyDatesA={result.a.dailyDates}
+              dailyDatesB={result.b.dailyDates}
             />
 
             <OverlapCalendar

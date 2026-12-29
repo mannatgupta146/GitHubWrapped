@@ -9,6 +9,10 @@ interface WorldProps {
   activityB: number[];
   dailyA?: number[];
   dailyB?: number[];
+  dailyCountsA?: number[];
+  dailyCountsB?: number[];
+  dailyDatesA?: string[];
+  dailyDatesB?: string[];
   isSample?: boolean;
 }
 
@@ -35,6 +39,10 @@ export default function ContributionWorld({
   activityB,
   dailyA,
   dailyB,
+  dailyCountsA,
+  dailyCountsB,
+  dailyDatesA,
+  dailyDatesB,
   isSample = false,
 }: WorldProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -263,6 +271,8 @@ export default function ContributionWorld({
                 name: nameA,
                 act: activityA,
                 daily: dailyA,
+                counts: dailyCountsA,
+                dates: dailyDatesA,
                 lightPal: PALETTE_A_LIGHT,
                 darkPal: PALETTE_A_DARK,
               },
@@ -270,29 +280,15 @@ export default function ContributionWorld({
                 name: nameB,
                 act: activityB,
                 daily: dailyB,
+                counts: dailyCountsB,
+                dates: dailyDatesB,
                 lightPal: PALETTE_B_LIGHT,
                 darkPal: PALETTE_B_DARK,
               },
             ].map((dev) => (
               <div key={dev.name} className="space-y-2">
-                <div className="flex items-center justify-between">
+                <div className="flex h-6 items-center justify-between">
                   <p className="font-mono text-xs font-semibold">{dev.name}</p>
-                  {hoveredDay !== null && (() => {
-                    const mIdx = Math.min(11, Math.floor((Math.floor(hoveredDay / 7) / 52) * 12));
-                    const lvl =
-                      dev.daily && dev.daily.length > 0
-                        ? (dev.daily[hoveredDay] ?? 0)
-                        : (() => {
-                          const val = dev.act[mIdx] ?? 0;
-                          return val === 0 ? 0 : Math.min(4, Math.ceil((val / maxMonthly) * 4));
-                        })();
-                    const levelLabels = ["No commits", "Light activity", "Moderate activity", "High activity", "Peak activity"];
-                    return (
-                      <span className="font-mono text-xs text-[#656d76] dark:text-[#8b949e]">
-                        {levelLabels[lvl] ?? "No commits"}
-                      </span>
-                    );
-                  })()}
                 </div>
                 <div className="overflow-x-auto pb-1">
                   <div className="w-full min-w-170 space-y-1">
@@ -323,15 +319,40 @@ export default function ContributionWorld({
                             typeof document !== "undefined" &&
                             document.documentElement.classList.contains("dark");
                           const pal = isDark ? dev.darkPal : dev.lightPal;
+                          const exactCount = dev.counts?.[i];
+                          const exactDate = dev.dates?.[i];
+                          const levelLabels = [
+                            "No commits",
+                            "Light activity",
+                            "Moderate activity",
+                            "High activity",
+                            "Peak activity",
+                          ];
+                          const tooltipText =
+                            exactCount !== undefined && exactDate
+                              ? `${exactCount === 0 ? "No" : exactCount} ${
+                                  exactCount === 1 ? "contribution" : "contributions"
+                                } on ${new Date(`${exactDate}T00:00:00`).toLocaleDateString("en-US", {
+                                  month: "short",
+                                  day: "numeric",
+                                })}`
+                              : levelLabels[lvl] ?? "No commits";
                           return (
                             <span
                               key={i}
                               onMouseEnter={() => setHoveredDay(i)}
                               onMouseLeave={() => setHoveredDay(null)}
-                              className={`aspect-square w-full rounded-xs transition-transform ${isHovered ? "scale-125 ring-2 ring-[#1f2328] dark:ring-[#e6edf3]" : ""
-                                }`}
+                              className={`relative aspect-square w-full rounded-xs transition-transform ${
+                                isHovered ? "z-20 scale-125 ring-2 ring-[#1f2328] dark:ring-[#e6edf3]" : ""
+                              }`}
                               style={{ backgroundColor: pal[lvl] }}
-                            />
+                            >
+                              {isHovered && (
+                                <span className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-[#24292f] px-2.5 py-1 font-sans text-xs font-medium text-white shadow-md dark:bg-[#30363d]">
+                                  {tooltipText}
+                                </span>
+                              )}
+                            </span>
                           );
                         })}
                       </div>
