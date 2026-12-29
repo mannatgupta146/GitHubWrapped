@@ -34,7 +34,8 @@ export interface GitHubWrappedData {
   codingVibe: string;
   vibeDescription: string;
   vibeReason: string;
-  // Activity & time stats from public events
+  // Activity & time stats from public events & contribution calendar
+  totalContributions: number;
   eventsCount: number;
   commitsCount: number;
   prsCount: number;
@@ -43,6 +44,7 @@ export interface GitHubWrappedData {
   bestStreak: number;
   busiestMonth: string;
   monthlyActivity: number[];
+  dailyLevels: number[];
   peakHour: number;
   peakHourLabel: string;
   busiestWeekday: string;

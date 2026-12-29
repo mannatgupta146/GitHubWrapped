@@ -4,13 +4,14 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import BeyondTheNumbers from "@/app/compare/_components/BeyondTheNumbers";
 import BranchTimeline from "@/app/compare/_components/BranchTimeline";
+import OverlapCalendar from "@/app/compare/_components/OverlapCalendar";
 import QuickMatchups from "@/app/compare/_components/QuickMatchups";
 import ContributionWorld from "@/app/compare/_components/scenes/ContributionWorld";
 import Navbar from "@/components/layout/Navbar";
 import TerminalLoader from "@/components/ui/TerminalLoader";
 import type { GitHubWrappedData } from "@/types/github";
 
-const MONTHS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function CompareContent() {
   const router = useRouter();
@@ -146,7 +147,14 @@ function CompareContent() {
                 <button
                   key={r}
                   type="button"
-                  onClick={() => setRange(r)}
+                  onClick={() => {
+                    setRange(r);
+                    if (aParam && bParam) {
+                      router.push(
+                        `/compare?a=${encodeURIComponent(aParam)}&b=${encodeURIComponent(bParam)}&range=${r}`
+                      );
+                    }
+                  }}
                   className={`cursor-pointer rounded-md px-2.5 py-1.5 text-xs font-medium transition ${
                     range === r
                       ? "bg-[#1f2328] text-white dark:bg-[#e6edf3] dark:text-[#0d1117]"
@@ -216,6 +224,15 @@ function CompareContent() {
               nameB={`@${result.b.username}`}
               activityA={result.a.monthlyActivity}
               activityB={result.b.monthlyActivity}
+              dailyA={result.a.dailyLevels}
+              dailyB={result.b.dailyLevels}
+            />
+
+            <OverlapCalendar
+              nameA={`@${result.a.username}`}
+              nameB={`@${result.b.username}`}
+              dailyA={result.a.dailyLevels}
+              dailyB={result.b.dailyLevels}
             />
             {/* Sticky Section Sub-Nav */}
             <nav className="sticky top-14 z-20 flex gap-6 border-b border-[#d0d7de] bg-[#f6f8fa]/95 py-3 text-xs font-medium backdrop-blur-md dark:border-[#30363d] dark:bg-[#0d1117]/95">
@@ -348,7 +365,7 @@ function CompareContent() {
                 </span>
                 <div className="my-4 space-y-4">
                   <div>
-                    <p className="text-3xl font-black tabular-nums text-[#f0883e]">
+                    <p className="text-3xl font-black tabular-nums text-[#1a7f37] dark:text-[#3fb950]">
                       {result.a.bestStreak}d
                     </p>
                     <p className="text-xs text-[#656d76] dark:text-[#9198a1]">
@@ -359,12 +376,16 @@ function CompareContent() {
                     {Array.from({ length: 8 }).map((_, i) => (
                       <span
                         key={i}
-                        className="h-2.5 w-2.5 rounded-full bg-[#f0883e]"
+                        className={`h-2.5 w-2.5 rounded-full ${
+                          i < 4
+                            ? "bg-[#1a7f37] dark:bg-[#3fb950]"
+                            : "bg-[#8250df] dark:bg-[#a78bfa]"
+                        }`}
                       />
                     ))}
                   </div>
                   <div>
-                    <p className="text-3xl font-black tabular-nums text-[#f0883e]">
+                    <p className="text-3xl font-black tabular-nums text-[#8250df] dark:text-[#a78bfa]">
                       {result.b.bestStreak}d
                     </p>
                     <p className="text-xs text-[#656d76] dark:text-[#9198a1]">

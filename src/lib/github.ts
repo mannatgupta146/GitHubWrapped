@@ -275,17 +275,28 @@ export async function fetchGitHubWrapped(
   const bestStreakFromEvents = computeBestStreak(dayKeys);
 
   // Parse full 365-day contribution calendar if available
+  let totalContributions = 0;
+  for (const html of contribHtmls) {
+    const m = html.match(/([\d,]+)\s+contributions?\s+in/i);
+    if (m) {
+      totalContributions += Number(m[1].replace(/,/g, ""));
+    }
+  }
   const contribDayKeys: string[] = [];
+  const dailyLevels: number[] = [];
   const contribMonthly = new Array<number>(12).fill(0);
-  const cellRegex = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="([1-4])"/g;
+  const cellRegex = /data-date="(\d{4}-\d{2}-\d{2})"[^>]*data-level="([0-4])"/g;
   let match: RegExpExecArray | null;
   while ((match = cellRegex.exec(contribHtml)) !== null) {
     const dateStr = match[1];
     const level = Number(match[2]);
-    contribDayKeys.push(dateStr);
-    const monthIdx = Number(dateStr.slice(5, 7)) - 1;
-    if (monthIdx >= 0 && monthIdx < 12) {
-      contribMonthly[monthIdx] += level;
+    dailyLevels.push(level);
+    if (level > 0) {
+      contribDayKeys.push(dateStr);
+      const monthIdx = Number(dateStr.slice(5, 7)) - 1;
+      if (monthIdx >= 0 && monthIdx < 12) {
+        contribMonthly[monthIdx] += level;
+      }
     }
   }
 
@@ -353,6 +364,8 @@ export async function fetchGitHubWrapped(
     codingVibe: vibe,
     vibeDescription: description,
     vibeReason: reason,
+    totalContributions:
+      totalContributions > 0 ? totalContributions : commitsCount,
     eventsCount: events.length,
     commitsCount,
     prsCount,
@@ -361,6 +374,7 @@ export async function fetchGitHubWrapped(
     bestStreak,
     busiestMonth: MONTHS[busiestMonthIdx],
     monthlyActivity: finalMonthly,
+    dailyLevels: dailyLevels.slice(-364),
     peakHour,
     peakHourLabel: formatHour(peakHour),
     busiestWeekday: WEEKDAYS[busiestWeekdayIdx],

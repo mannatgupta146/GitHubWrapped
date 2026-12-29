@@ -7,13 +7,17 @@ interface WorldProps {
   nameB: string;
   activityA: number[];
   activityB: number[];
+  dailyA?: number[];
+  dailyB?: number[];
   isSample?: boolean;
 }
 
 type AtlasMode = "isometric" | "calendar" | "skyline";
 
-const PALETTE_A = ["#202A26", "#244D38", "#357A50", "#55A875", "#8BD5A5"];
-const PALETTE_B = ["#282531", "#40345D", "#68518E", "#9278BD", "#C4AFE8"];
+const PALETTE_A_DARK = ["#202A26", "#244D38", "#357A50", "#55A875", "#8BD5A5"];
+const PALETTE_B_DARK = ["#282531", "#40345D", "#68518E", "#9278BD", "#C4AFE8"];
+const PALETTE_A_LIGHT = ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
+const PALETTE_B_LIGHT = ["#ebedf0", "#d8b4fe", "#a855f7", "#7e22ce", "#581c87"];
 const MONTH_LABELS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
 function shadeHex(hex: string, factor: number): string {
@@ -29,12 +33,27 @@ export default function ContributionWorld({
   nameB,
   activityA,
   activityB,
+  dailyA,
+  dailyB,
   isSample = false,
 }: WorldProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mode, setMode] = useState<AtlasMode>("isometric");
   const [rise, setRise] = useState(0);
   const [hoveredDay, setHoveredDay] = useState<number | null>(null);
+  const [isDark, setIsDark] = useState(true);
+
+  useEffect(() => {
+    const sync = () =>
+      setIsDark(document.documentElement.classList.contains("dark"));
+    sync();
+    const obs = new MutationObserver(sync);
+    obs.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
     setRise(0);
@@ -97,20 +116,25 @@ export default function ContributionWorld({
       ctx.lineTo(p2.x, p2.y);
       ctx.lineTo(p3.x, p3.y);
       ctx.closePath();
-      ctx.fillStyle = "rgba(22, 27, 34, 0.75)";
+      const isDark = document.documentElement.classList.contains("dark");
+      ctx.fillStyle = isDark
+        ? "rgba(22, 27, 34, 0.75)"
+        : "rgba(246, 248, 250, 0.92)";
       ctx.fill();
-      ctx.strokeStyle = "rgba(48, 54, 61, 0.85)";
+      ctx.strokeStyle = isDark
+        ? "rgba(48, 54, 61, 0.85)"
+        : "rgba(208, 215, 222, 0.9)";
       ctx.lineWidth = 1;
       ctx.stroke();
 
-      const monthNames = ["Jan", "Mar", "May", "Jul", "Sep", "Nov"];
+      const monthNames = ["Jan", "Mar", "May", "Jul", "Sep", "Nov", "Dec"];
       ctx.fillStyle = document.documentElement.classList.contains("dark")
         ? "#c9d1d9"
         : "#1f2328";
       ctx.font = "600 11px monospace";
       ctx.textAlign = "center";
       monthNames.forEach((m, idx) => {
-        const c = Math.round((idx / 5) * (cols - 3)) + 1;
+        const c = Math.round((idx / (monthNames.length - 1)) * (cols - 2)) + 0.5;
         const cx = c - (cols - 1) / 2;
         const rx = -((rows - 1) / 2) - 2.2;
         const lx = originX + (cx * 0.92 - rx * 0.38) * step;
@@ -157,7 +181,7 @@ export default function ContributionWorld({
           ctx.lineTo(isoX, isoY + tileH * 2);
           ctx.lineTo(isoX - tileW, isoY + tileH);
           ctx.closePath();
-          ctx.fillStyle = shadeHex(color, 0.72);
+          ctx.fillStyle = shadeHex(color, isDark ? 0.72 : 0.86);
           ctx.fill();
 
           ctx.beginPath();
@@ -166,15 +190,26 @@ export default function ContributionWorld({
           ctx.lineTo(isoX, isoY + tileH * 2);
           ctx.lineTo(isoX + tileW, isoY + tileH);
           ctx.closePath();
-          ctx.fillStyle = shadeHex(color, 0.54);
+          ctx.fillStyle = shadeHex(color, isDark ? 0.54 : 0.74);
           ctx.fill();
         }
       }
     };
 
-    drawAtlas(w * 0.26, h * 0.52, activityA, PALETTE_A);
-    drawAtlas(w * 0.74, h * 0.52, activityB, PALETTE_B);
-  }, [mode, rise, activityA, activityB]);
+    const isDark = document.documentElement.classList.contains("dark");
+    drawAtlas(
+      w * 0.26,
+      h * 0.52,
+      activityA,
+      isDark ? PALETTE_A_DARK : PALETTE_A_LIGHT
+    );
+    drawAtlas(
+      w * 0.74,
+      h * 0.52,
+      activityB,
+      isDark ? PALETTE_B_DARK : PALETTE_B_LIGHT
+    );
+  }, [mode, rise, activityA, activityB, isDark]);
 
   const maxMonthly = Math.max(1, ...activityA, ...activityB);
 
@@ -219,27 +254,26 @@ export default function ContributionWorld({
       </div>
 
       {mode === "isometric" && (
-        <div className="space-y-2">
-          <canvas ref={canvasRef} className="h-76 w-full sm:h-88" />
-          <div className="flex items-center justify-end gap-1.5 font-mono text-[11px] text-[#656d76] dark:text-[#8b949e]">
-            <span>Less</span>
-            {PALETTE_A.map((c) => (
-              <span
-                key={c}
-                className="h-2.5 w-2.5 rounded-xs"
-                style={{ backgroundColor: c }}
-              />
-            ))}
-            <span>More</span>
-          </div>
-        </div>
+        <canvas ref={canvasRef} className="h-76 w-full sm:h-88" />
       )}
 
       {mode === "calendar" && (
         <div className="space-y-8">
           {[
-            { name: nameA, act: activityA, palette: PALETTE_A },
-            { name: nameB, act: activityB, palette: PALETTE_B },
+            {
+              name: nameA,
+              act: activityA,
+              daily: dailyA,
+              lightPal: PALETTE_A_LIGHT,
+              darkPal: PALETTE_A_DARK,
+            },
+            {
+              name: nameB,
+              act: activityB,
+              daily: dailyB,
+              lightPal: PALETTE_B_LIGHT,
+              darkPal: PALETTE_B_DARK,
+            },
           ].map((dev) => (
             <div key={dev.name} className="space-y-2">
               <div className="flex items-center justify-between">
@@ -252,46 +286,43 @@ export default function ContributionWorld({
                 )}
               </div>
               <div className="overflow-x-auto pb-1">
-                <div className="inline-block space-y-1">
+                <div className="w-full min-w-170 space-y-1">
                   <div className="flex justify-between pl-8 font-mono text-[10px] text-[#656d76] dark:text-[#8b949e]">
                     {MONTH_LABELS.map((m, idx) => (
                       <span key={m + idx}>{m}</span>
                     ))}
                   </div>
                   <div className="flex items-center gap-2">
-                    <div className="flex h-24 flex-col justify-between py-1 font-mono text-[10px] text-[#656d76] dark:text-[#8b949e]">
+                    <div className="flex h-24 shrink-0 flex-col justify-between py-1 font-mono text-[10px] text-[#656d76] dark:text-[#8b949e]">
                       <span>Mon</span>
                       <span>Wed</span>
                       <span>Fri</span>
                     </div>
-                    <div className="grid grid-flow-col grid-rows-7 gap-0.75">
+                    <div className="grid flex-1 grid-flow-col grid-rows-7 gap-0.75">
                       {Array.from({ length: 364 }).map((_, i) => {
-                        const wIdx = Math.floor(i / 7);
-                        const dIdx = i % 7;
-                        const m = Math.min(11, Math.floor((wIdx / 52) * 12));
-                        const val = dev.act[m] ?? 0;
-                        const seed = ((wIdx * 11 + dIdx * 17) % 7) / 7;
-                        const ratio = (val / maxMonthly) * 0.75 + seed * 0.25;
                         const lvl =
-                          val === 0 || seed < 0.22
-                            ? 0
-                            : ratio < 0.3
-                              ? 1
-                              : ratio < 0.55
-                                ? 2
-                                : ratio < 0.8
-                                  ? 3
-                                  : 4;
+                          dev.daily && dev.daily.length > 0
+                            ? (dev.daily[i] ?? 0)
+                            : (() => {
+                                const wIdx = Math.floor(i / 7);
+                                const m = Math.min(11, Math.floor((wIdx / 52) * 12));
+                                const val = dev.act[m] ?? 0;
+                                return val === 0 ? 0 : Math.min(4, Math.ceil((val / maxMonthly) * 4));
+                              })();
                         const isHovered = hoveredDay === i;
+                        const isDark =
+                          typeof document !== "undefined" &&
+                          document.documentElement.classList.contains("dark");
+                        const pal = isDark ? dev.darkPal : dev.lightPal;
                         return (
                           <span
                             key={i}
                             onMouseEnter={() => setHoveredDay(i)}
                             onMouseLeave={() => setHoveredDay(null)}
-                            className={`h-3 w-3 rounded-xs transition-transform ${
+                            className={`aspect-square w-full rounded-xs transition-transform ${
                               isHovered ? "scale-125 ring-1 ring-white" : ""
                             }`}
-                            style={{ backgroundColor: dev.palette[lvl] }}
+                            style={{ backgroundColor: pal[lvl] }}
                           />
                         );
                       })}
@@ -302,68 +333,6 @@ export default function ContributionWorld({
             </div>
           ))}
 
-          {/* Contribution Overlap Calendar */}
-          <div className="space-y-3 border-t border-[#d0d7de] pt-6 dark:border-[#30363d]">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 className="text-sm font-bold">
-                  When your coding paths crossed
-                </h3>
-                <p className="text-xs text-[#656d76] dark:text-[#8b949e]">
-                  Synchronized daily overlap across all 52 weeks.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center gap-3 font-mono text-[11px] text-[#656d76] dark:text-[#8b949e]">
-                <span className="flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-[#3fb950]" />
-                  {nameA}
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-[#a78bfa]" />
-                  {nameB}
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-[#58a6ff]" />
-                  Both
-                </span>
-                <span className="flex items-center gap-1">
-                  <span className="h-2.5 w-2.5 rounded-xs bg-[#21262d]" />
-                  Neither
-                </span>
-              </div>
-            </div>
-            <div className="overflow-x-auto pb-1">
-              <div className="grid min-w-170 grid-flow-col grid-rows-7 gap-0.75 pl-8">
-                {Array.from({ length: 364 }).map((_, i) => {
-                  const wIdx = Math.floor(i / 7);
-                  const dIdx = i % 7;
-                  const m = Math.min(11, Math.floor((wIdx / 52) * 12));
-                  const seed = ((wIdx * 11 + dIdx * 17) % 7) / 7;
-                  const aActive = (activityA[m] ?? 0) > 0 && seed >= 0.22;
-                  const bActive = (activityB[m] ?? 0) > 0 && seed >= 0.3;
-                  const color =
-                    aActive && bActive
-                      ? "#58a6ff"
-                      : aActive
-                        ? "#3fb950"
-                        : bActive
-                          ? "#a78bfa"
-                          : "#21262d";
-                  return (
-                    <span
-                      key={i}
-                      onMouseEnter={() => setHoveredDay(i)}
-                      onMouseLeave={() => setHoveredDay(null)}
-                      className={`h-3 w-3 rounded-xs ${
-                        hoveredDay === i ? "scale-125 ring-1 ring-white" : ""
-                      }`}
-                      style={{ backgroundColor: color }}
-                    />
-                  );
-                })}
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
