@@ -4,7 +4,7 @@ const uri = process.env.MONGODB_URI;
 let clientPromise: Promise<MongoClient> | null = null;
 
 // In-memory fallback when MONGODB_URI is not configured
-const memoryUsers: string[] = ["mannatgupta146"];
+const memoryUsers: string[] = [];
 
 async function getDb() {
   if (!uri) return null;
@@ -50,8 +50,7 @@ export async function getRecentWrappedUsers(): Promise<string[]> {
       .sort({ updatedAt: -1 })
       .limit(20)
       .toArray();
-    const names = docs.map((d) => String(d.username));
-    return names.length > 0 ? names : memoryUsers;
+    return docs.map((d) => String(d.username));
   } catch {
     return memoryUsers;
   }

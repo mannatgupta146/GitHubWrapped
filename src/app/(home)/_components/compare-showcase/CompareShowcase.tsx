@@ -100,12 +100,12 @@ export default function CompareShowcase() {
       >
         {/* Developer A Panel */}
         <div
-          className="h-60 rounded-2xl border border-[#1a7f37]/30 bg-[#ffffff] p-5 shadow-lg transition-transform duration-300 ease-out dark:border-[#3fb950]/30 dark:bg-[#151b23]"
+          className="h-54 rounded-2xl border border-[#1a7f37]/30 bg-[#ffffff] p-5 shadow-lg transition-transform duration-300 ease-out dark:border-[#3fb950]/30 dark:bg-[#151b23]"
           style={{
             transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y + 2}deg)`,
           }}
         >
-          <div className="flex h-full flex-col gap-5">
+          <div className="flex h-full flex-col gap-4">
             <div className="flex items-center justify-between border-b border-[#d0d7de] pb-3 dark:border-[#30363d]">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#1a7f37]/15 font-mono text-xs font-bold text-[#1a7f37] dark:bg-[#3fb950]/15 dark:text-[#3fb950]">
@@ -217,6 +217,15 @@ export default function CompareShowcase() {
                     </span>
                     <span className="font-mono text-[#656d76] dark:text-[#9198a1]">14%</span>
                   </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2 text-[#1f2328] dark:text-[#e6edf3]">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-[#563d7c] font-mono text-[8px] font-black text-white">
+                        CSS
+                      </span>
+                      CSS
+                    </span>
+                    <span className="font-mono text-[#656d76] dark:text-[#9198a1]">8%</span>
+                  </div>
                 </div>
               </div>
             )}
@@ -232,12 +241,12 @@ export default function CompareShowcase() {
 
         {/* Developer B Panel */}
         <div
-          className="h-60 rounded-2xl border border-[#8250df]/30 bg-[#ffffff] p-5 shadow-lg transition-transform duration-300 ease-out dark:border-[#a78bfa]/30 dark:bg-[#151b23]"
+          className="h-54 rounded-2xl border border-[#8250df]/30 bg-[#ffffff] p-5 shadow-lg transition-transform duration-300 ease-out dark:border-[#a78bfa]/30 dark:bg-[#151b23]"
           style={{
             transform: `perspective(900px) rotateX(${tilt.x}deg) rotateY(${tilt.y - 2}deg)`,
           }}
         >
-          <div className="flex h-full flex-col gap-5">
+          <div className="flex h-full flex-col gap-4">
             <div className="flex items-center justify-between border-b border-[#d0d7de] pb-3 dark:border-[#30363d]">
               <div className="flex items-center gap-2.5">
                 <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#8250df]/15 font-mono text-xs font-bold text-[#8250df] dark:bg-[#a78bfa]/15 dark:text-[#a78bfa]">
@@ -348,6 +357,15 @@ export default function CompareShowcase() {
                       Go
                     </span>
                     <span className="font-mono text-[#656d76] dark:text-[#9198a1]">17%</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="flex items-center gap-2 text-[#1f2328] dark:text-[#e6edf3]">
+                      <span className="inline-flex h-4 w-4 items-center justify-center rounded-xs bg-[#dea584] font-mono text-[9px] font-black text-[#0d1117]">
+                        RS
+                      </span>
+                      Rust
+                    </span>
+                    <span className="font-mono text-[#656d76] dark:text-[#9198a1]">9%</span>
                   </div>
                 </div>
               </div>

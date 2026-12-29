@@ -24,7 +24,7 @@ export async function GET(
   try {
     const data = await fetchGitHubWrapped(username, range);
     if (source !== "compare") {
-      await recordWrappedUser(data.username);
+      void recordWrappedUser(data.username).catch(() => {});
     }
     return NextResponse.json(data);
   } catch (error) {
