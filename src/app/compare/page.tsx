@@ -438,47 +438,6 @@ function CompareContent() {
               </div>
             </section>
 
-            {/* Repositories Showcase */}
-            <section
-              id="repositories"
-              className="grid grid-cols-1 gap-6 md:grid-cols-2"
-            >
-              {[result.a, result.b].map((dev, idx) => (
-                <div
-                  key={`${idx}-${dev.username}`}
-                  className="space-y-3 rounded-xl border border-[#d0d7de] bg-[#ffffff] p-6 dark:border-[#30363d] dark:bg-[#151b23]"
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-semibold uppercase tracking-wider text-[#58a6ff]">
-                      @{dev.username} · {dev.publicRepos} Repos
-                    </span>
-                    <span className="font-mono text-xs font-bold text-[#e3b341]">
-                      ★ {dev.totalStars.toLocaleString()} lifetime
-                    </span>
-                  </div>
-                  {dev.topRepo ? (
-                    <a
-                      href={dev.topRepo.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="block space-y-1 rounded-lg border border-[#d0d7de] bg-[#f6f8fa] p-4 transition hover:border-[#58a6ff] dark:border-[#30363d] dark:bg-[#1c2128]"
-                    >
-                      <p className="font-bold text-[#0969da] dark:text-[#58a6ff]">
-                        {dev.topRepo.name}
-                      </p>
-                      <p className="line-clamp-2 text-xs text-[#656d76] dark:text-[#9198a1]">
-                        {dev.topRepo.description ?? "No description provided."}
-                      </p>
-                    </a>
-                  ) : (
-                    <p className="text-xs text-[#656d76] dark:text-[#9198a1]">
-                      No public repositories.
-                    </p>
-                  )}
-                </div>
-              ))}
-            </section>
-
             {/* All GitHub Telemetry — 6 Editorial Sections */}
             <TelemetrySection a={result.a} b={result.b} range={range} />
           </div>

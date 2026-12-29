@@ -1,5 +1,5 @@
 import { RepositoryStack } from "./scenes/RepositoryStack";
-import type { TelemetryDev } from "./TelemetrySection";
+import { formatCompactNumber, type TelemetryDev } from "./TelemetrySection";
 
 interface RepositoryFootprintProps {
   a: TelemetryDev;
@@ -31,7 +31,7 @@ export function RepositoryFootprint({ a, b }: RepositoryFootprintProps) {
           />
           <div>
             <p className="font-mono text-3xl font-black tabular-nums text-[#1a7f37] sm:text-4xl dark:text-[#3fb950]">
-              {a.publicRepos.toLocaleString()}
+              {formatCompactNumber(a.publicRepos)}
             </p>
             <p className="mt-1 font-mono text-xs text-[#656d76] dark:text-[#9198a1]">
               @{a.username}
@@ -52,7 +52,7 @@ export function RepositoryFootprint({ a, b }: RepositoryFootprintProps) {
           />
           <div>
             <p className="font-mono text-3xl font-black tabular-nums text-[#8250df] sm:text-4xl dark:text-[#a78bfa]">
-              {b.publicRepos.toLocaleString()}
+              {formatCompactNumber(b.publicRepos)}
             </p>
             <p className="mt-1 font-mono text-xs text-[#656d76] dark:text-[#9198a1]">
               @{b.username}

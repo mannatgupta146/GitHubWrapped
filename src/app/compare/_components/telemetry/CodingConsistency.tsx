@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { TelemetryDev } from "./TelemetrySection";
+import { formatCompactNumber, type TelemetryDev } from "./TelemetrySection";
 
 interface CodingConsistencyProps {
   a: TelemetryDev;
@@ -56,7 +56,7 @@ export function CodingConsistency({ a, b }: CodingConsistencyProps) {
           </p>
           <div>
             <p className="font-mono text-4xl font-black tracking-tight tabular-nums text-[#1a7f37] sm:text-5xl dark:text-[#3fb950]">
-              {a.activeDays.toLocaleString()}
+              {formatCompactNumber(a.activeDays)}
             </p>
             <p className="mt-1 text-xs text-[#656d76] dark:text-[#9198a1]">
               Active days
@@ -105,7 +105,7 @@ export function CodingConsistency({ a, b }: CodingConsistencyProps) {
           </p>
           <div>
             <p className="font-mono text-4xl font-black tracking-tight tabular-nums text-[#8250df] sm:text-5xl dark:text-[#a78bfa]">
-              {b.activeDays.toLocaleString()}
+              {formatCompactNumber(b.activeDays)}
             </p>
             <p className="mt-1 text-xs text-[#656d76] dark:text-[#9198a1]">
               Active days

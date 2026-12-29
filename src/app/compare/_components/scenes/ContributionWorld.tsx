@@ -17,8 +17,8 @@ type AtlasMode = "isometric" | "calendar";
 const PALETTE_A_DARK = ["#202A26", "#244D38", "#357A50", "#55A875", "#8BD5A5"];
 const PALETTE_B_DARK = ["#282531", "#40345D", "#68518E", "#9278BD", "#C4AFE8"];
 const PALETTE_A_LIGHT = ["#ebedf0", "#9be9a8", "#40c463", "#30a14e", "#216e39"];
-const PALETTE_B_LIGHT = ["#ebedf0", "#d8b4fe", "#a855f7", "#7e22ce", "#581c87"];
-const MONTH_LABELS = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+const PALETTE_B_LIGHT = ["#ebedf0", "#d8b4fe", "#b580f7", "#8b47e8", "#6d28d9"];
+const MONTH_LABELS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function shadeHex(hex: string, factor: number): string {
   const num = parseInt(hex.slice(1), 16);
@@ -240,11 +240,10 @@ export default function ContributionWorld({
               key={item.id}
               type="button"
               onClick={() => setMode(item.id)}
-              className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition ${
-                mode === item.id
+              className={`cursor-pointer rounded-md px-3 py-1 text-xs font-medium transition ${mode === item.id
                   ? "bg-[#1f2328] text-white dark:bg-[#e6edf3] dark:text-[#0d1117]"
                   : "text-[#656d76] hover:text-[#1f2328] dark:text-[#8b949e] dark:hover:text-[#e6edf3]"
-              }`}
+                }`}
             >
               {item.label}
             </button>
@@ -258,82 +257,91 @@ export default function ContributionWorld({
         )}
 
         {mode === "calendar" && (
-        <div className="space-y-8">
-          {[
-            {
-              name: nameA,
-              act: activityA,
-              daily: dailyA,
-              lightPal: PALETTE_A_LIGHT,
-              darkPal: PALETTE_A_DARK,
-            },
-            {
-              name: nameB,
-              act: activityB,
-              daily: dailyB,
-              lightPal: PALETTE_B_LIGHT,
-              darkPal: PALETTE_B_DARK,
-            },
-          ].map((dev) => (
-            <div key={dev.name} className="space-y-2">
-              <div className="flex items-center justify-between">
-                <p className="font-mono text-xs font-semibold">{dev.name}</p>
-                {hoveredDay !== null && (
-                  <span className="font-mono text-[11px] text-[#656d76] dark:text-[#8b949e]">
-                    Week {Math.floor(hoveredDay / 7) + 1} ·{" "}
-                    {["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"][hoveredDay % 7]}
-                  </span>
-                )}
-              </div>
-              <div className="overflow-x-auto pb-1">
-                <div className="w-full min-w-170 space-y-1">
-                  <div className="flex justify-between pl-8 font-mono text-[10px] text-[#656d76] dark:text-[#8b949e]">
-                    {MONTH_LABELS.map((m, idx) => (
-                      <span key={m + idx}>{m}</span>
-                    ))}
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="flex h-24 shrink-0 flex-col justify-between py-1 font-mono text-[10px] text-[#656d76] dark:text-[#8b949e]">
-                      <span>Mon</span>
-                      <span>Wed</span>
-                      <span>Fri</span>
+          <div className="space-y-8">
+            {[
+              {
+                name: nameA,
+                act: activityA,
+                daily: dailyA,
+                lightPal: PALETTE_A_LIGHT,
+                darkPal: PALETTE_A_DARK,
+              },
+              {
+                name: nameB,
+                act: activityB,
+                daily: dailyB,
+                lightPal: PALETTE_B_LIGHT,
+                darkPal: PALETTE_B_DARK,
+              },
+            ].map((dev) => (
+              <div key={dev.name} className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <p className="font-mono text-xs font-semibold">{dev.name}</p>
+                  {hoveredDay !== null && (() => {
+                    const mIdx = Math.min(11, Math.floor((Math.floor(hoveredDay / 7) / 52) * 12));
+                    const lvl =
+                      dev.daily && dev.daily.length > 0
+                        ? (dev.daily[hoveredDay] ?? 0)
+                        : (() => {
+                          const val = dev.act[mIdx] ?? 0;
+                          return val === 0 ? 0 : Math.min(4, Math.ceil((val / maxMonthly) * 4));
+                        })();
+                    const levelLabels = ["No commits", "Light activity", "Moderate activity", "High activity", "Peak activity"];
+                    return (
+                      <span className="font-mono text-xs text-[#656d76] dark:text-[#8b949e]">
+                        {levelLabels[lvl] ?? "No commits"}
+                      </span>
+                    );
+                  })()}
+                </div>
+                <div className="overflow-x-auto pb-1">
+                  <div className="w-full min-w-170 space-y-1">
+                    <div className="flex justify-between pl-8 font-mono text-xs text-[#656d76] dark:text-[#8b949e]">
+                      {MONTH_LABELS.map((m, idx) => (
+                        <span key={m + idx}>{m}</span>
+                      ))}
                     </div>
-                    <div className="grid flex-1 grid-flow-col grid-rows-7 gap-0.75 p-1">
-                      {Array.from({ length: 364 }).map((_, i) => {
-                        const lvl =
-                          dev.daily && dev.daily.length > 0
-                            ? (dev.daily[i] ?? 0)
-                            : (() => {
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-24 shrink-0 flex-col justify-between py-1 font-mono text-[10px] text-[#656d76] dark:text-[#8b949e]">
+                        <span>Mon</span>
+                        <span>Wed</span>
+                        <span>Fri</span>
+                      </div>
+                      <div className="grid flex-1 grid-flow-col grid-rows-7 gap-0.75 p-1">
+                        {Array.from({ length: 364 }).map((_, i) => {
+                          const lvl =
+                            dev.daily && dev.daily.length > 0
+                              ? (dev.daily[i] ?? 0)
+                              : (() => {
                                 const wIdx = Math.floor(i / 7);
                                 const m = Math.min(11, Math.floor((wIdx / 52) * 12));
                                 const val = dev.act[m] ?? 0;
                                 return val === 0 ? 0 : Math.min(4, Math.ceil((val / maxMonthly) * 4));
                               })();
-                        const isHovered = hoveredDay === i;
-                        const isDark =
-                          typeof document !== "undefined" &&
-                          document.documentElement.classList.contains("dark");
-                        const pal = isDark ? dev.darkPal : dev.lightPal;
-                        return (
-                          <span
-                            key={i}
-                            onMouseEnter={() => setHoveredDay(i)}
-                            onMouseLeave={() => setHoveredDay(null)}
-                            className={`aspect-square w-full rounded-xs transition-transform ${
-                              isHovered ? "scale-125 ring-1 ring-white" : ""
-                            }`}
-                            style={{ backgroundColor: pal[lvl] }}
-                          />
-                        );
-                      })}
+                          const isHovered = hoveredDay === i;
+                          const isDark =
+                            typeof document !== "undefined" &&
+                            document.documentElement.classList.contains("dark");
+                          const pal = isDark ? dev.darkPal : dev.lightPal;
+                          return (
+                            <span
+                              key={i}
+                              onMouseEnter={() => setHoveredDay(i)}
+                              onMouseLeave={() => setHoveredDay(null)}
+                              className={`aspect-square w-full rounded-xs transition-transform ${isHovered ? "scale-125 ring-2 ring-[#1f2328] dark:ring-[#e6edf3]" : ""
+                                }`}
+                              style={{ backgroundColor: pal[lvl] }}
+                            />
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
 
-        </div>
+          </div>
         )}
       </div>
     </section>

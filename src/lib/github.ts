@@ -191,9 +191,10 @@ export async function fetchGitHubWrapped(
         `https://github.com/users/${encodeURIComponent(cleanUsername)}/contributions?from=${y}-01-01&to=${y}-12-31`,
         {
           headers: { "User-Agent": "GitHubWrapped-App" },
-          next: { revalidate: 300 },
+          next: { revalidate: 3600 },
+          signal: AbortSignal.timeout(4500),
         }
-      )
+      ).catch(() => null)
     ),
   ]);
 
@@ -202,7 +203,7 @@ export async function fetchGitHubWrapped(
     ? await eventsRes.json()
     : [];
   const contribHtmls = await Promise.all(
-    contribResponses.map((r) => (r.ok ? r.text() : Promise.resolve("")))
+    contribResponses.map((r) => (r && r.ok ? r.text() : Promise.resolve("")))
   );
   const contribHtml = contribHtmls.join("\n");
 

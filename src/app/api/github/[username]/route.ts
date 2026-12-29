@@ -21,7 +21,7 @@ export async function GET(
 
   try {
     const data = await fetchGitHubWrapped(username, range);
-    await recordWrappedUser(data.username);
+    void recordWrappedUser(data.username).catch(() => {});
     return NextResponse.json(data);
   } catch (error) {
     const message =

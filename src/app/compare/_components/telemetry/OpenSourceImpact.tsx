@@ -1,5 +1,5 @@
 import { MetallicStar } from "./scenes/MetallicStar";
-import type { TelemetryDev } from "./TelemetrySection";
+import { formatCompactNumber, type TelemetryDev } from "./TelemetrySection";
 
 interface OpenSourceImpactProps {
   a: TelemetryDev;
@@ -23,7 +23,7 @@ export function OpenSourceImpact({ a, b }: OpenSourceImpactProps) {
           <MetallicStar size="lg" idSuffix="a" />
           <div>
             <p className="font-mono text-4xl font-black tabular-nums text-[#1a7f37] sm:text-5xl dark:text-[#3fb950]">
-              {a.totalStars.toLocaleString()}
+              {formatCompactNumber(a.totalStars)}
             </p>
             <p className="mt-1 text-xs text-[#656d76] dark:text-[#9198a1]">
               Lifetime stars
@@ -38,7 +38,7 @@ export function OpenSourceImpact({ a, b }: OpenSourceImpactProps) {
           <MetallicStar size="md" idSuffix="b" />
           <div>
             <p className="font-mono text-4xl font-black tabular-nums text-[#8250df] sm:text-5xl dark:text-[#a78bfa]">
-              {b.totalStars.toLocaleString()}
+              {formatCompactNumber(b.totalStars)}
             </p>
             <p className="mt-1 text-xs text-[#656d76] dark:text-[#9198a1]">
               Lifetime stars
@@ -53,7 +53,7 @@ export function OpenSourceImpact({ a, b }: OpenSourceImpactProps) {
       {/* Lifetime forks comparison */}
       <div className="grid grid-cols-3 items-center border-t border-[#d0d7de] pt-6 dark:border-[#30363d]">
         <p className="font-mono text-2xl font-bold tabular-nums text-[#1a7f37] dark:text-[#3fb950]">
-          {a.totalForks.toLocaleString()}
+          {formatCompactNumber(a.totalForks)}
         </p>
         <div className="flex flex-col items-center gap-1 text-center">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="h-4 w-4 text-[#656d76] dark:text-[#9198a1]">
@@ -68,7 +68,7 @@ export function OpenSourceImpact({ a, b }: OpenSourceImpactProps) {
           </span>
         </div>
         <p className="text-right font-mono text-2xl font-bold tabular-nums text-[#8250df] dark:text-[#a78bfa]">
-          {b.totalForks.toLocaleString()}
+          {formatCompactNumber(b.totalForks)}
         </p>
       </div>
     </section>

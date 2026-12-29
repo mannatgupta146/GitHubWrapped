@@ -1,4 +1,4 @@
-import type { TelemetryDev } from "./TelemetrySection";
+import { formatCompactNumber, type TelemetryDev } from "./TelemetrySection";
 
 interface CollaborationCommunityProps {
   a: TelemetryDev;
@@ -68,32 +68,32 @@ export function CollaborationCommunity({
     {
       label: "Recent commits",
       kind: "commit",
-      aVal: a.commitsCount.toLocaleString(),
-      bVal: b.commitsCount.toLocaleString(),
+      aVal: formatCompactNumber(a.commitsCount),
+      bVal: formatCompactNumber(b.commitsCount),
     },
     {
       label: "Pull requests",
       kind: "pr",
-      aVal: a.prsCount.toLocaleString(),
-      bVal: b.prsCount.toLocaleString(),
+      aVal: formatCompactNumber(a.prsCount),
+      bVal: formatCompactNumber(b.prsCount),
     },
     {
       label: "Issues opened",
       kind: "issue",
-      aVal: a.issuesCount.toLocaleString(),
-      bVal: b.issuesCount.toLocaleString(),
+      aVal: formatCompactNumber(a.issuesCount),
+      bVal: formatCompactNumber(b.issuesCount),
     },
     {
       label: "Followers",
       kind: "followers",
-      aVal: a.followers.toLocaleString(),
-      bVal: b.followers.toLocaleString(),
+      aVal: formatCompactNumber(a.followers),
+      bVal: formatCompactNumber(b.followers),
     },
     {
       label: "Following",
       kind: "following",
-      aVal: a.following.toLocaleString(),
-      bVal: b.following.toLocaleString(),
+      aVal: formatCompactNumber(a.following),
+      bVal: formatCompactNumber(b.following),
     },
   ];
 

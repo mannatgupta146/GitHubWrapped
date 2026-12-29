@@ -5,6 +5,16 @@ import { OpenSourceImpact } from "./OpenSourceImpact";
 import { CollaborationCommunity } from "./CollaborationCommunity";
 import { GitHubJourney } from "./GitHubJourney";
 
+export function formatCompactNumber(value: number): string {
+  if (value < 1000) return value.toLocaleString();
+  if (value < 1_000_000) {
+    const k = (value / 1000).toFixed(1).replace(/\.0$/, "");
+    return `${k}K`;
+  }
+  const m = (value / 1_000_000).toFixed(1).replace(/\.0$/, "");
+  return `${m}M`;
+}
+
 export interface TelemetryDev {
   username: string;
   activeDays: number;
