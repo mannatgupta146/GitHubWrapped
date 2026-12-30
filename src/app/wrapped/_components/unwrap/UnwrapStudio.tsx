@@ -41,13 +41,21 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
   const [exporting, setExporting] = useState(false);
   const [exportPct, setExportPct] = useState(0);
 
-  // Slideshow preview data URL
+  // Slideshow preview data URL & preloaded avatar
   const [slidePreviewUrl, setSlidePreviewUrl] = useState<string>("");
+  const [avatarImg, setAvatarImg] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
-    const canvas = renderPosterCanvas(data, slide, aspect, 0.5);
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => setAvatarImg(img);
+    img.src = data.avatarUrl;
+  }, [data.avatarUrl]);
+
+  useEffect(() => {
+    const canvas = renderPosterCanvas(data, slide, aspect, 0.5, avatarImg);
     setSlidePreviewUrl(canvas.toDataURL("image/png"));
-  }, [data, slide, aspect]);
+  }, [data, slide, aspect, avatarImg]);
 
   // Mount/unmount YearbookEngine when in video mode
   useEffect(() => {
@@ -106,17 +114,17 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
   }, [mode]);
 
   const downloadCurrentSlide = useCallback(() => {
-    const canvas = renderPosterCanvas(data, slide, aspect, 1);
+    const canvas = renderPosterCanvas(data, slide, aspect, 1, avatarImg);
     const link = document.createElement("a");
     link.download = `github-wrapped-${data.username}-${data.rangeLabel}-0${slide + 1}-${aspect.replace(":", "x")}.png`;
     link.href = canvas.toDataURL("image/png");
     link.click();
-  }, [aspect, data, slide]);
+  }, [aspect, avatarImg, data, slide]);
 
   const downloadAllZip = useCallback(async () => {
     const files: { name: string; data: Uint8Array }[] = [];
     for (let i = 0; i < STUDIO_CHAPTERS.length; i++) {
-      const canvas = renderPosterCanvas(data, i, aspect, 1);
+      const canvas = renderPosterCanvas(data, i, aspect, 1, avatarImg);
       const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
       if (!blob) continue;
       files.push({
@@ -131,7 +139,7 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
     link.href = url;
     link.click();
     URL.revokeObjectURL(url);
-  }, [aspect, data]);
+  }, [aspect, avatarImg, data]);
 
   const handleExportVideo = async () => {
     const canvas = videoCanvasRef.current;
@@ -165,7 +173,7 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
   };
 
   const sharePoster = async (platform: "instagram" | "x" | "linkedin") => {
-    const canvas = renderPosterCanvas(data, 7, aspect, 1);
+    const canvas = renderPosterCanvas(data, 7, aspect, 1, avatarImg);
     const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
     if (!blob) return;
     const file = new File([blob], `github-wrapped-${data.username}.png`, { type: "image/png" });

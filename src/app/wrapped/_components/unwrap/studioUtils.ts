@@ -80,7 +80,8 @@ export function renderPosterCanvas(
   data: GitHubWrappedData,
   slideIdx: number,
   aspect: YearbookAspectRatio,
-  scale = 1
+  scale = 1,
+  avatarImg?: HTMLImageElement | null
 ): HTMLCanvasElement {
   const base = ASPECT_DIMENSIONS[aspect];
   const w = Math.round(base.width * scale);
@@ -308,10 +309,49 @@ export function renderPosterCanvas(
       ctx.textAlign = "left";
     });
   } else {
-    // 08: Receipt Poster (#f5f2eb)
+    // 08: Receipt Poster on dark backdrop
+    ctx.fillStyle = "#0d1117";
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.fillStyle = "#c9d1d9";
+    ctx.font = `500 ${Math.round(24 * s)}px sans-serif`;
+    ctx.fillText("That's a wrap", pad, Math.round(64 * s));
+    ctx.textAlign = "right";
+    ctx.fillText(data.rangeLabel, w - pad, Math.round(64 * s));
+    ctx.textAlign = "left";
+
+    const rx = Math.round(64 * s);
+    const ry = Math.round(96 * s);
+    const rw = w - rx * 2;
+    const rh = h - ry - Math.round(64 * s);
+    ctx.fillStyle = "#f5f2eb";
+    ctx.beginPath();
+    ctx.roundRect(rx, ry, rw, rh, Math.round(24 * s));
+    ctx.fill();
+
+    const rPad = rx + Math.round(48 * s);
+    const rRight = rx + rw - Math.round(48 * s);
+
     ctx.fillStyle = "#1f2328";
-    ctx.font = `900 ${Math.round(64 * s)}px sans-serif`;
-    ctx.fillText("GitHub wrapped", pad, pad + Math.round(105 * s));
+    ctx.font = `900 ${Math.round(58 * s)}px sans-serif`;
+    ctx.fillText("GitHub wrapped", rPad, ry + Math.round(88 * s));
+    ctx.fillText(data.rangeLabel, rPad, ry + Math.round(150 * s));
+
+    ctx.fillStyle = "#1a7f37";
+    ctx.font = `600 ${Math.round(26 * s)}px monospace`;
+    ctx.fillText(`@${data.username}`, rPad, ry + Math.round(196 * s));
+
+    if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+      const avSize = Math.round(108 * s);
+      const avX = rRight - avSize;
+      const avY = ry + Math.round(48 * s);
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(avX, avY, avSize, avSize, Math.round(18 * s));
+      ctx.clip();
+      ctx.drawImage(avatarImg, avX, avY, avSize, avSize);
+      ctx.restore();
+    }
 
     const rows = [
       ["Active Days", `${data.activeDays}d`],
@@ -321,41 +361,80 @@ export function renderPosterCanvas(
       ["Top Language", data.topLanguages[0]?.name ?? "N/A"],
       ["Peak Hour", data.peakHourLabel],
       ["Busiest Month", data.busiestMonth],
-      ["Total", data.totalContributions.toLocaleString()],
+      ["Personality", data.codingVibe],
     ];
-    const startY = pad + Math.round(190 * s);
-    const stepY = Math.min(Math.round(76 * s), Math.floor((h - startY - pad * 2.5) / rows.length));
-    rows.forEach(([label, val], idx) => {
-      const y = startY + idx * stepY;
-      ctx.fillStyle = "#656d76";
-      ctx.font = `500 ${Math.round(26 * s)}px monospace`;
-      ctx.fillText(label, pad, y);
-      ctx.fillStyle = "#1f2328";
-      ctx.font = `700 ${Math.round(28 * s)}px monospace`;
-      ctx.textAlign = "right";
-      ctx.fillText(val, w - pad, y);
-      ctx.textAlign = "left";
-    });
+    const startY = ry + Math.round(265 * s);
+    const availH = Math.max(Math.round(320 * s), rh - Math.round(520 * s));
+    const stepY = Math.floor(availH / rows.length);
 
-    // Dashed divider above & below stats
+    // Dashed divider above rows
     ctx.strokeStyle = "#c7c2b8";
     ctx.lineWidth = Math.max(1, 2 * s);
     ctx.setLineDash([6 * s, 6 * s]);
     ctx.beginPath();
-    ctx.moveTo(pad, startY - Math.round(40 * s));
-    ctx.lineTo(w - pad, startY - Math.round(40 * s));
+    ctx.moveTo(rPad, ry + Math.round(222 * s));
+    ctx.lineTo(rRight, ry + Math.round(222 * s));
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Full-width Barcode
+    rows.forEach(([label, val], idx) => {
+      const y = startY + idx * stepY;
+      ctx.fillStyle = "#4b5563";
+      ctx.font = `600 ${Math.round(30 * s)}px monospace`;
+      ctx.fillText(label, rPad, y);
+      const labelW = ctx.measureText(label).width;
+
+      ctx.fillStyle = "#1f2328";
+      ctx.font = `800 ${Math.round(32 * s)}px monospace`;
+      const valW = ctx.measureText(val).width;
+      ctx.textAlign = "right";
+      ctx.fillText(val, rRight, y);
+      ctx.textAlign = "left";
+
+      // Dotted leader line between label and value
+      const dotStart = rPad + labelW + Math.round(14 * s);
+      const dotEnd = rRight - valW - Math.round(14 * s);
+      if (dotEnd > dotStart + Math.round(16 * s)) {
+        ctx.strokeStyle = "#c7c2b8";
+        ctx.lineWidth = Math.max(1, 2 * s);
+        ctx.setLineDash([3 * s, 6 * s]);
+        ctx.beginPath();
+        ctx.moveTo(dotStart, y - Math.round(6 * s));
+        ctx.lineTo(dotEnd, y - Math.round(6 * s));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+    });
+
+    // Dashed divider above total
+    ctx.strokeStyle = "#c7c2b8";
+    ctx.lineWidth = Math.max(1, 2 * s);
+    ctx.setLineDash([6 * s, 6 * s]);
+    ctx.beginPath();
+    ctx.moveTo(rPad, ry + rh - Math.round(240 * s));
+    ctx.lineTo(rRight, ry + rh - Math.round(240 * s));
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    const totalY = ry + rh - Math.round(185 * s);
+    ctx.fillStyle = "#656d76";
+    ctx.font = `700 ${Math.round(24 * s)}px monospace`;
+    ctx.fillText("TOTAL CONTRIBUTIONS", rPad, totalY);
+
+    ctx.fillStyle = "#1f2328";
+    ctx.font = `900 ${Math.round(62 * s)}px monospace`;
+    ctx.textAlign = "right";
+    ctx.fillText(data.totalContributions.toLocaleString(), rRight, totalY + Math.round(8 * s));
+    ctx.textAlign = "left";
+
     const bars = [3, 1, 2, 1, 4, 1, 2, 3, 1, 2, 1, 1, 3, 2, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 1, 2, 2, 1, 3, 1];
     const totalUnits = bars.reduce((acc, b) => acc + b + 1.5, 0);
-    const unitW = (w - pad * 2) / totalUnits;
-    let bx = pad;
-    const by = h - pad - Math.round(70 * s);
+    const unitW = (rRight - rPad) / totalUnits;
+    let bx = rPad;
+    const by = ry + rh - Math.round(130 * s);
     ctx.fillStyle = "#1f2328";
     bars.forEach((bw) => {
-      ctx.fillRect(bx, by, bw * unitW, Math.round(56 * s));
+      ctx.fillRect(bx, by, bw * unitW, Math.round(78 * s));
       bx += (bw + 1.5) * unitW;
     });
   }
