@@ -112,7 +112,7 @@ export function renderPosterCanvas(
   // Top header
   ctx.fillStyle = isLight ? "#656d76" : "rgba(255,255,255,0.65)";
   ctx.font = `600 ${Math.round(24 * s)}px monospace`;
-  ctx.fillText(`${ch.id} / ${ch.tag}`, pad, pad + Math.round(20 * s));
+  ctx.fillText(ch.tag, pad, pad + Math.round(20 * s));
   ctx.textAlign = "right";
   ctx.fillText(`@${data.username}`, w - pad, pad + Math.round(20 * s));
   ctx.textAlign = "left";
@@ -363,9 +363,10 @@ export function renderPosterCanvas(
       ["Busiest Month", data.busiestMonth],
       ["Personality", data.codingVibe],
     ];
-    const startY = ry + Math.round(265 * s);
-    const availH = Math.max(Math.round(320 * s), rh - Math.round(520 * s));
-    const stepY = Math.floor(availH / rows.length);
+    const dividerY = ry + rh - Math.round(212 * s);
+    const startY = ry + Math.round(275 * s);
+    const availH = Math.max(Math.round(240 * s), dividerY - startY - Math.round(26 * s));
+    const stepY = Math.min(Math.floor(availH / Math.max(1, rows.length - 1)), Math.round(92 * s));
 
     // Dashed divider above rows
     ctx.strokeStyle = "#c7c2b8";
@@ -377,15 +378,16 @@ export function renderPosterCanvas(
     ctx.stroke();
     ctx.setLineDash([]);
 
+    const isSquare = aspect === "1:1";
     rows.forEach(([label, val], idx) => {
       const y = startY + idx * stepY;
       ctx.fillStyle = "#4b5563";
-      ctx.font = `600 ${Math.round(30 * s)}px monospace`;
+      ctx.font = `600 ${Math.round((isSquare ? 34 : 38) * s)}px monospace`;
       ctx.fillText(label, rPad, y);
       const labelW = ctx.measureText(label).width;
 
       ctx.fillStyle = "#1f2328";
-      ctx.font = `800 ${Math.round(32 * s)}px monospace`;
+      ctx.font = `800 ${Math.round((isSquare ? 36 : 42) * s)}px monospace`;
       const valW = ctx.measureText(val).width;
       ctx.textAlign = "right";
       ctx.fillText(val, rRight, y);
@@ -411,32 +413,36 @@ export function renderPosterCanvas(
     ctx.lineWidth = Math.max(1, 2 * s);
     ctx.setLineDash([6 * s, 6 * s]);
     ctx.beginPath();
-    ctx.moveTo(rPad, ry + rh - Math.round(240 * s));
-    ctx.lineTo(rRight, ry + rh - Math.round(240 * s));
+    ctx.moveTo(rPad, dividerY);
+    ctx.lineTo(rRight, dividerY);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const totalY = ry + rh - Math.round(185 * s);
+    const totalY = ry + rh - Math.round(135 * s);
     ctx.fillStyle = "#656d76";
-    ctx.font = `700 ${Math.round(24 * s)}px monospace`;
+    ctx.font = `700 ${Math.round(30 * s)}px monospace`;
     ctx.fillText("TOTAL CONTRIBUTIONS", rPad, totalY);
 
     ctx.fillStyle = "#1f2328";
-    ctx.font = `900 ${Math.round(62 * s)}px monospace`;
+    ctx.font = `900 ${Math.round(72 * s)}px monospace`;
     ctx.textAlign = "right";
     ctx.fillText(data.totalContributions.toLocaleString(), rRight, totalY + Math.round(8 * s));
     ctx.textAlign = "left";
 
     const bars = [3, 1, 2, 1, 4, 1, 2, 3, 1, 2, 1, 1, 3, 2, 1, 4, 2, 1, 2, 3, 1, 2, 1, 3, 1, 2, 2, 1, 3, 1];
-    const totalUnits = bars.reduce((acc, b) => acc + b + 1.5, 0);
-    const unitW = (rRight - rPad) / totalUnits;
+    const barUnit = Math.max(2, Math.round(5.5 * s));
     let bx = rPad;
-    const by = ry + rh - Math.round(130 * s);
+    const by = ry + rh - Math.round(92 * s);
+    const barH = Math.round(48 * s);
     ctx.fillStyle = "#1f2328";
-    bars.forEach((bw) => {
-      ctx.fillRect(bx, by, bw * unitW, Math.round(78 * s));
-      bx += (bw + 1.5) * unitW;
-    });
+    let barIdx = 0;
+    while (bx + barUnit < rRight) {
+      const bw = bars[barIdx % bars.length];
+      const drawW = Math.min(bw * barUnit, rRight - bx);
+      ctx.fillRect(bx, by, drawW, barH);
+      bx += (bw + 1.5) * barUnit;
+      barIdx++;
+    }
   }
 
   return canvas;
