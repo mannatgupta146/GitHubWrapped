@@ -36,12 +36,26 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
     if (saved === "video" || saved === "slideshow") {
       setMode(saved);
     }
+    const savedAspect = sessionStorage.getItem("unwrap-studio-aspect");
+    if (
+      savedAspect === "9:16" ||
+      savedAspect === "16:9" ||
+      savedAspect === "4:5" ||
+      savedAspect === "1:1"
+    ) {
+      setAspect(savedAspect);
+    }
     setMounted(true);
   }, []);
 
   const changeMode = (next: StudioMode) => {
     setMode(next);
     sessionStorage.setItem("unwrap-studio-mode", next);
+  };
+
+  const changeAspect = (next: YearbookAspectRatio) => {
+    setAspect(next);
+    sessionStorage.setItem("unwrap-studio-aspect", next);
   };
   const [aspect, setAspect] = useState<YearbookAspectRatio>("9:16");
   const [slide, setSlide] = useState(0);
@@ -298,7 +312,7 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
                   />
                   <div
                     className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${
-                      playing ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+                      playing ? "opacity-0" : "opacity-100"
                     }`}
                   >
                     <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm">
@@ -410,7 +424,7 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
                       key={r}
                       type="button"
                       disabled={exporting}
-                      onClick={() => setAspect(r)}
+                      onClick={() => changeAspect(r)}
                       className={`cursor-pointer rounded-md border py-1.5 font-mono text-xs font-medium transition ${
                         aspect === r
                           ? "border-[#1f2328] bg-[#1f2328] text-white dark:border-[#e6edf3] dark:bg-[#e6edf3] dark:text-[#0d1117]"

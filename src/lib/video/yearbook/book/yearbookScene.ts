@@ -16,26 +16,26 @@ const SCENES = [
 
 function makeBookCoverTexture(name: string, pct: number, color: string): THREE.CanvasTexture {
   const c = document.createElement("canvas");
-  c.width = 512;
-  c.height = 720;
+  c.width = 180;
+  c.height = 950;
   const ctx = c.getContext("2d")!;
   ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 512, 720);
-  ctx.fillStyle = "rgba(0,0,0,0.18)";
-  ctx.fillRect(0, 0, 44, 720);
+  ctx.fillRect(0, 0, 180, 950);
+  ctx.fillStyle = "rgba(0,0,0,0.16)";
+  ctx.fillRect(0, 0, 16, 950);
   ctx.strokeStyle = "rgba(255,255,255,0.28)";
-  ctx.lineWidth = 4;
-  ctx.strokeRect(58, 36, 418, 648);
+  ctx.lineWidth = 3;
+  ctx.strokeRect(18, 24, 144, 902);
 
   ctx.fillStyle = "#ffffff";
   ctx.textAlign = "center";
-  ctx.font = "700 54px sans-serif";
-  ctx.fillText(name, 268, 280, 380);
-  ctx.font = "700 84px monospace";
-  ctx.fillText(`${pct}%`, 268, 410);
-  ctx.font = "600 26px monospace";
-  ctx.fillStyle = "rgba(255,255,255,0.8)";
-  ctx.fillText("LANGUAGE EDITION", 268, 590);
+  ctx.textBaseline = "middle";
+  ctx.save();
+  ctx.translate(92, 475);
+  ctx.rotate(-Math.PI / 2);
+  ctx.font = "700 44px sans-serif";
+  ctx.fillText(`${name}  ·  ${pct}%`, 0, 0, 820);
+  ctx.restore();
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -336,6 +336,7 @@ export class YearbookEngine {
     );
     laptopBase.position.set(-0.5, 0.03, 0.2);
     laptopBase.castShadow = true;
+    laptopBase.name = "laptopBase";
     this.scene.add(laptopBase);
 
     this.laptopLid = new THREE.Group();
@@ -360,6 +361,7 @@ export class YearbookEngine {
     // 3. Mechanical Keyboard with printed QWERTY keycaps
     const kbGroup = new THREE.Group();
     kbGroup.position.set(1.8, 0.04, 0.8);
+    kbGroup.name = "kbGroup";
     const kbBase = new THREE.Mesh(
       new THREE.BoxGeometry(1.75, 0.07, 0.68),
       new THREE.MeshStandardMaterial({ color: "#1f2328", roughness: 0.4, metalness: 0.2 })
@@ -467,14 +469,15 @@ export class YearbookEngine {
       ]
     );
     clockFace.rotation.x = Math.PI / 2;
-    clockFace.position.set(-3.2, 2.2, -3.14);
+    clockFace.position.set(-5.0, 2.2, -3.14);
+    clockFace.name = "clockFace";
     this.scene.add(clockFace);
 
     this.clockHand = new THREE.Mesh(
       new THREE.BoxGeometry(0.03, 0.28, 0.02),
       new THREE.MeshStandardMaterial({ color: "#272c29", roughness: 0.3 })
     );
-    this.clockHand.position.set(-3.2, 2.2, -3.1);
+    this.clockHand.position.set(-5.0, 2.2, -3.1);
     this.scene.add(this.clockHand);
 
     const mug = new THREE.Mesh(
@@ -485,7 +488,142 @@ export class YearbookEngine {
     mug.castShadow = true;
     this.scene.add(mug);
 
-    // 7. Finale Photo Collage (top-down on desk)
+    // Streak Desk Flip-Calendar (Scene 06)
+    const calCanvas = document.createElement("canvas");
+    calCanvas.width = 256;
+    calCanvas.height = 300;
+    const calCtx = calCanvas.getContext("2d")!;
+    calCtx.fillStyle = "#f4f1e8";
+    calCtx.fillRect(0, 0, 256, 300);
+    calCtx.fillStyle = "#34784d";
+    calCtx.fillRect(0, 0, 256, 68);
+    calCtx.fillStyle = "#ffffff";
+    calCtx.font = "700 26px monospace";
+    calCtx.textAlign = "center";
+    calCtx.fillText("STREAK", 128, 44);
+    calCtx.fillStyle = "#272c29";
+    calCtx.font = "700 88px sans-serif";
+    calCtx.fillText(`${data.bestStreak}`, 128, 178);
+    calCtx.font = "600 28px monospace";
+    calCtx.fillStyle = "#5c5f58";
+    calCtx.fillText("DAYS", 128, 232);
+    const calTex = new THREE.CanvasTexture(calCanvas);
+    calTex.colorSpace = THREE.SRGBColorSpace;
+
+    const streakCal = new THREE.Mesh(
+      new THREE.BoxGeometry(0.55, 0.65, 0.08),
+      [
+        new THREE.MeshStandardMaterial({ color: "#272c29", roughness: 0.5 }),
+        new THREE.MeshStandardMaterial({ color: "#272c29", roughness: 0.5 }),
+        new THREE.MeshStandardMaterial({ color: "#272c29", roughness: 0.5 }),
+        new THREE.MeshStandardMaterial({ color: "#272c29", roughness: 0.5 }),
+        new THREE.MeshStandardMaterial({ map: calTex, roughness: 0.4 }),
+        new THREE.MeshStandardMaterial({ color: "#272c29", roughness: 0.5 }),
+      ]
+    );
+    streakCal.position.set(3.45, 0.33, 0.5);
+    streakCal.rotation.x = -0.18;
+    streakCal.rotation.y = -0.2;
+    streakCal.castShadow = true;
+    streakCal.name = "streakCal";
+    this.scene.add(streakCal);
+
+    // 7. Project Archive Folder + Blueprint Sheet (Scene 05)
+    const archiveGroup = new THREE.Group();
+    archiveGroup.position.set(1.6, 0.02, -0.8);
+    archiveGroup.name = "archiveGroup";
+    const folder = new THREE.Mesh(
+      new THREE.BoxGeometry(1.3, 0.03, 0.95),
+      new THREE.MeshStandardMaterial({ color: "#d6be9c", roughness: 0.85 })
+    );
+    folder.castShadow = true;
+    archiveGroup.add(folder);
+
+    const bpCanvas = document.createElement("canvas");
+    bpCanvas.width = 512;
+    bpCanvas.height = 360;
+    const bpCtx = bpCanvas.getContext("2d")!;
+    bpCtx.fillStyle = "#4a6572";
+    bpCtx.fillRect(0, 0, 512, 360);
+    bpCtx.strokeStyle = "rgba(255,255,255,0.12)";
+    bpCtx.lineWidth = 1;
+    for (let x = 0; x < 512; x += 24) {
+      bpCtx.beginPath();
+      bpCtx.moveTo(x, 0);
+      bpCtx.lineTo(x, 360);
+      bpCtx.stroke();
+    }
+    for (let y = 0; y < 360; y += 24) {
+      bpCtx.beginPath();
+      bpCtx.moveTo(0, y);
+      bpCtx.lineTo(512, y);
+      bpCtx.stroke();
+    }
+    bpCtx.fillStyle = "#f4f1e8";
+    bpCtx.font = "700 26px monospace";
+    bpCtx.fillText("PROJECT ARCHIVE", 32, 56);
+    bpCtx.font = "700 52px sans-serif";
+    bpCtx.fillText(`${data.publicRepos} REPOS`, 32, 130);
+    if (data.topRepo) {
+      bpCtx.font = "600 24px monospace";
+      bpCtx.fillStyle = "#ffd8a8";
+      bpCtx.fillText(`TOP: ${data.topRepo.name}`, 32, 200, 448);
+    }
+    const bpTex = new THREE.CanvasTexture(bpCanvas);
+    bpTex.colorSpace = THREE.SRGBColorSpace;
+
+    const bp = new THREE.Mesh(
+      new THREE.BoxGeometry(1.05, 0.015, 0.72),
+      new THREE.MeshStandardMaterial({ map: bpTex, roughness: 0.75 })
+    );
+    bp.position.set(0.05, 0.025, 0.02);
+    bp.rotation.y = 0.06;
+    archiveGroup.add(bp);
+    this.scene.add(archiveGroup);
+
+    // 7b. Collaboration Cork Pinboard with Git-branching notes (Scene 07)
+    const pinboardGroup = new THREE.Group();
+    pinboardGroup.name = "pinboardGroup";
+    const pinboard = new THREE.Mesh(
+      new THREE.BoxGeometry(1.7, 1.1, 0.05),
+      new THREE.MeshStandardMaterial({ color: "#b68d65", roughness: 0.9 })
+    );
+    pinboard.position.set(-2.2, 1.15, -3.12);
+    pinboardGroup.add(pinboard);
+
+    const noteItems = [
+      { bg: "#f4f1e8", fg: "#272c29", title: "FOLLOWERS", val: data.followers.toLocaleString() },
+      { bg: "#e8dcc8", fg: "#272c29", title: "PULL REQS", val: data.prsCount.toLocaleString() },
+      { bg: "#34784d", fg: "#ffffff", title: "ISSUES", val: data.issuesCount.toLocaleString() },
+      { bg: "#758b9e", fg: "#ffffff", title: "FORKS", val: data.totalForks.toLocaleString() },
+    ];
+    for (let i = 0; i < 4; i++) {
+      const item = noteItems[i];
+      const nc = document.createElement("canvas");
+      nc.width = 256;
+      nc.height = 192;
+      const nCtx = nc.getContext("2d")!;
+      nCtx.fillStyle = item.bg;
+      nCtx.fillRect(0, 0, 256, 192);
+      nCtx.fillStyle = item.fg;
+      nCtx.font = "700 24px monospace";
+      nCtx.fillText(item.title, 24, 56);
+      nCtx.font = "700 64px sans-serif";
+      nCtx.fillText(item.val, 24, 138);
+      const nTex = new THREE.CanvasTexture(nc);
+      nTex.colorSpace = THREE.SRGBColorSpace;
+
+      const note = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.24, 0.02),
+        new THREE.MeshStandardMaterial({ map: nTex, roughness: 0.8 })
+      );
+      note.position.set(-2.65 + (i % 2) * 0.75, 1.35 - Math.floor(i / 2) * 0.42, -3.08);
+      note.rotation.z = ((i % 3) - 1) * 0.08;
+      pinboardGroup.add(note);
+    }
+    this.scene.add(pinboardGroup);
+
+    // 8. Finale Photo Collage (top-down on desk)
     this.collageGroup = new THREE.Group();
     for (let i = 0; i < 8; i++) {
       const photo = new THREE.Mesh(
@@ -544,10 +682,36 @@ export class YearbookEngine {
     const ejectT = (timeInSeconds % 4) / 4;
     this.ejectedPhoto.position.z = 0.35 + Math.min(1, ejectT * 2) * 0.35;
 
-    // Finale collage visibility (hide desk obstructions so collage is 100% clear)
+    // Finale collage visibility & gentle settle animation
     this.collageGroup.visible = sIdx === 8;
+    if (sIdx === 8) {
+      const finaleT = Math.min(1, (timeInSeconds - 32) / 2.2);
+      const ease = 1 - Math.pow(1 - finaleT, 3);
+      this.photoMeshes.forEach((p, idx) => {
+        const col = idx % 4;
+        const row = Math.floor(idx / 4);
+        const stagger = Math.min(1, Math.max(0, (ease * 1.4) - idx * 0.05));
+        p.position.set(
+          -1.35 + col * 0.9,
+          0.02 + idx * 0.002 + (1 - stagger) * 0.35,
+          -0.25 + row * 1.05 + (1 - stagger) * 0.6
+        );
+      });
+    }
     this.laptopLid.visible = sIdx !== 8;
     this.instantCam.visible = sIdx !== 8;
+    const laptopBaseObj = this.scene.getObjectByName("laptopBase");
+    if (laptopBaseObj) laptopBaseObj.visible = sIdx !== 8;
+    const kbGroupObj = this.scene.getObjectByName("kbGroup");
+    if (kbGroupObj) kbGroupObj.visible = sIdx !== 8;
+    const pinboardGroupObj = this.scene.getObjectByName("pinboardGroup");
+    if (pinboardGroupObj) pinboardGroupObj.visible = sIdx === 6;
+    const streakCalObj = this.scene.getObjectByName("streakCal");
+    if (streakCalObj) streakCalObj.visible = sIdx === 5;
+    const clockFaceObj = this.scene.getObjectByName("clockFace");
+    if (clockFaceObj) clockFaceObj.visible = sIdx === 6 || sIdx === 7;
+    this.clockHand.visible = sIdx === 6 || sIdx === 7;
+    this.heatmapMesh.visible = sIdx !== 6 && sIdx !== 7;
 
     // Camera targets per scene (continuous journey)
     const isPortrait = aspectRatio === "9:16" || aspectRatio === "4:5";
@@ -556,19 +720,19 @@ export class YearbookEngine {
     const camTargets: [number, number, number, number, number, number][] = [
       [-0.8, 1.5, 3.0 * distScale, -0.8, 0.45, 0.0],  // 01: Instant camera + laptop
       [1.8, 0.85, 2.0 * distScale, 1.8, 0.08, 0.8],   // 02: Mechanical keyboard macro
-      [0, 2.2, 3.8 * distScale, 0, 2.2, -3.1],        // 03: Wall contribution calendar
+      [0, 2.2, 2.7 * distScale, 0, 2.2, -3.1],        // 03: Wall contribution calendar
       [3.64, 0.75, 1.2 * distScale, 3.64, 0.5, -1.6], // 04: Programming bookshelf
-      [0.2, 1.3, 2.4 * distScale, 0.2, 0.2, 0.2],     // 05: Project area
-      [0.0, 1.8, 3.6 * distScale, 0, 0.5, 0],         // 06: Time-lapse workspace
-      [-1.2, 2.0, 2.8 * distScale, -1.2, 1.2, -2.0],  // 07: Collaboration
-      [-3.2, 2.2, 1.6 * distScale, -3.2, 2.2, -3.1],  // 08: After hours clock
+      [1.6, 2.1 * distScale, -0.45, 1.6, 0.05, -0.8], // 05: Project archive overhead
+      [2.8, 1.3 * distScale, 2.1, 2.8, 0.25, 0.6],    // 06: Time-lapse mug & lamp
+      [-2.2, 1.15, -0.9 * distScale, -2.2, 1.15, -3.1], // 07: Collaboration pinboard
+      [-5.0, 2.2, -1.3 * distScale, -5.0, 2.2, -3.1], // 08: After hours clock
       [0, 4.2 * distScale, 0.6, 0, 0, 0],             // 09: Top-down collage finale
     ];
 
     const curr = camTargets[sIdx];
     const next = camTargets[Math.min(camTargets.length - 1, sIdx + 1)];
     const sceneLocal = (timeInSeconds - SCENES[sIdx].start) / (SCENES[sIdx].end - SCENES[sIdx].start);
-    const blend = Math.max(0, (sceneLocal - 0.75) / 0.25);
+    const blend = sIdx === 7 ? 0 : Math.max(0, (sceneLocal - 0.75) / 0.25);
     const smooth = blend * blend * (3 - 2 * blend);
 
     this.camera.position.set(
@@ -679,7 +843,7 @@ export class YearbookEngine {
 
     const info = sceneStats[sIdx] ?? sceneStats[0];
     const maxTextW = w - pad * 2;
-    const isBottom = sIdx === 1 || sIdx === 5;
+    const isBottom = sIdx === 0 || sIdx === 1 || sIdx === 5;
     const isCentered = sIdx === 0 || sIdx === 8;
 
     // Subtle gradient scrim for crisp legibility without cards/pills
@@ -695,11 +859,13 @@ export class YearbookEngine {
     const textX = isCentered ? w / 2 : pad;
     const startY = isBottom
       ? h - pad * 2.3
-      : isPortrait
-        ? pad * 1.45
-        : pad * 1.05;
+      : sIdx === 8
+        ? pad * 0.55
+        : isPortrait
+          ? pad * 1.45
+          : pad * 1.05;
 
-    const targetBig = Math.round(unit * (isPortrait ? 0.12 : 0.105));
+    const targetBig = Math.round(unit * (sIdx === 8 ? 0.08 : isPortrait ? 0.12 : 0.105));
     const bigSize = fitFontSize(ctx, info.big, maxTextW, targetBig, "700", "sans-serif");
     ctx.fillStyle = "#f4f1e8";
     ctx.font = `700 ${bigSize}px sans-serif`;
