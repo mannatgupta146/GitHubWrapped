@@ -9,9 +9,25 @@ export default function DemoPage() {
   const [data, setData] = useState<GitHubWrappedData | null>(null);
 
   useEffect(() => {
+    try {
+      const cached = sessionStorage.getItem("demo-wrapped-data");
+      if (cached) {
+        setData(JSON.parse(cached) as GitHubWrappedData);
+        return;
+      }
+    } catch {
+      // ignore invalid cache
+    }
     fetch("/api/github/mannatgupta146?range=2026")
       .then((res) => res.json())
-      .then((json) => setData(json))
+      .then((json) => {
+        setData(json);
+        try {
+          sessionStorage.setItem("demo-wrapped-data", JSON.stringify(json));
+        } catch {
+          // ignore storage quota errors
+        }
+      })
       .catch(() => {});
   }, []);
 

@@ -29,6 +29,20 @@ const ASPECT_CLASS: Record<YearbookAspectRatio, string> = {
 
 export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
   const [mode, setMode] = useState<StudioMode>("slideshow");
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    const saved = sessionStorage.getItem("unwrap-studio-mode");
+    if (saved === "video" || saved === "slideshow") {
+      setMode(saved);
+    }
+    setMounted(true);
+  }, []);
+
+  const changeMode = (next: StudioMode) => {
+    setMode(next);
+    sessionStorage.setItem("unwrap-studio-mode", next);
+  };
   const [aspect, setAspect] = useState<YearbookAspectRatio>("9:16");
   const [slide, setSlide] = useState(0);
 
@@ -209,6 +223,14 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
     window.open(target, "_blank", "noopener,noreferrer");
   };
 
+  if (!mounted) {
+    return (
+      <div className="flex min-h-screen flex-col bg-[#f6f8fa] text-[#1f2328] dark:bg-[#0d1117] dark:text-[#e6edf3]">
+        <Navbar />
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen flex-col bg-[#f6f8fa] text-[#1f2328] dark:bg-[#0d1117] dark:text-[#e6edf3]">
       <Navbar />
@@ -228,7 +250,7 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
           <div className="inline-flex rounded-lg border border-[#d0d7de] bg-[#ffffff] p-1 dark:border-[#30363d] dark:bg-[#161b22]">
             <button
               type="button"
-              onClick={() => setMode("slideshow")}
+              onClick={() => changeMode("slideshow")}
               className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
                 mode === "slideshow"
                   ? "bg-[#1f2328] text-white dark:bg-[#e6edf3] dark:text-[#0d1117]"
@@ -239,7 +261,7 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
             </button>
             <button
               type="button"
-              onClick={() => setMode("video")}
+              onClick={() => changeMode("video")}
               className={`cursor-pointer rounded-md px-3.5 py-1.5 text-xs font-semibold transition ${
                 mode === "video"
                   ? "bg-[#1f2328] text-white dark:bg-[#e6edf3] dark:text-[#0d1117]"
@@ -266,10 +288,33 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
                   />
                 )
               ) : (
-                <canvas
-                  ref={videoCanvasRef}
-                  className={`max-h-full w-auto max-w-full rounded-lg object-contain shadow-md ${ASPECT_CLASS[aspect]}`}
-                />
+                <div
+                  onClick={() => !exporting && setPlaying((p) => !p)}
+                  className="group relative flex h-full w-full cursor-pointer items-center justify-center"
+                >
+                  <canvas
+                    ref={videoCanvasRef}
+                    className={`max-h-full max-w-full rounded-lg object-contain shadow-md ${ASPECT_CLASS[aspect]}`}
+                  />
+                  <div
+                    className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${
+                      playing ? "opacity-0 group-hover:opacity-100" : "opacity-100"
+                    }`}
+                  >
+                    <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/45 text-white backdrop-blur-sm">
+                      {playing ? (
+                        <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <rect x="6" y="5" width="4" height="14" rx="1" />
+                          <rect x="14" y="5" width="4" height="14" rx="1" />
+                        </svg>
+                      ) : (
+                        <svg className="ml-0.5 h-6 w-6" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                          <path d="M8 5.14v14l11-7-11-7z" />
+                        </svg>
+                      )}
+                    </span>
+                  </div>
+                </div>
               )}
             </div>
 
@@ -302,25 +347,44 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
                   type="button"
                   disabled={exporting}
                   onClick={() => setPlaying((p) => !p)}
-                  className="cursor-pointer rounded-md border border-[#d0d7de] bg-[#f6f8fa] px-3 py-1.5 text-xs font-semibold dark:border-[#30363d] dark:bg-[#0d1117]"
+                  aria-label={playing ? "Pause" : "Play"}
+                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full border border-[#d0d7de] bg-[#f6f8fa] text-[#1f2328] dark:border-[#30363d] dark:bg-[#0d1117] dark:text-[#e6edf3]"
                 >
-                  {playing ? "Pause" : "Play"}
+                  {playing ? (
+                    <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <rect x="6" y="5" width="4" height="14" rx="1" />
+                      <rect x="14" y="5" width="4" height="14" rx="1" />
+                    </svg>
+                  ) : (
+                    <svg className="ml-0.5 h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M8 5.14v14l11-7-11-7z" />
+                    </svg>
+                  )}
                 </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={YEARBOOK_DURATION}
-                  step={0.05}
-                  value={videoTime}
-                  disabled={exporting}
-                  onChange={(e) => {
-                    setPlaying(false);
-                    setVideoTime(parseFloat(e.target.value));
-                  }}
-                  className="flex-1 accent-[#1f883d]"
-                />
+                <div className="relative flex flex-1 items-center">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#d0d7de] dark:bg-[#30363d]">
+                    <div
+                      className="h-full rounded-full bg-[#1f883d] dark:bg-[#2ea043]"
+                      style={{ width: `${(videoTime / YEARBOOK_DURATION) * 100}%` }}
+                    />
+                  </div>
+                  <input
+                    type="range"
+                    min={0}
+                    max={YEARBOOK_DURATION}
+                    step={0.05}
+                    value={videoTime}
+                    disabled={exporting}
+                    onChange={(e) => {
+                      setPlaying(false);
+                      setVideoTime(parseFloat(e.target.value));
+                    }}
+                    aria-label="Seek video"
+                    className="absolute inset-0 h-full w-full cursor-pointer appearance-none bg-transparent accent-[#1f883d] dark:accent-[#2ea043]"
+                  />
+                </div>
                 <span className="font-mono text-xs tabular-nums text-[#656d76] dark:text-[#8b949e]">
-                  {videoTime.toFixed(1)}s / {YEARBOOK_DURATION}s
+                  0:{Math.floor(videoTime).toString().padStart(2, "0")} / 0:{YEARBOOK_DURATION}
                 </span>
               </div>
             )}
