@@ -1,6 +1,6 @@
 import type { YearbookAspectRatio, YearbookChapterInfo } from "@/types/yearbook";
 
-export const YEARBOOK_DURATION = 40;
+export const YEARBOOK_DURATION = 36;
 export const YEARBOOK_FPS = 30;
 
 export const ASPECT_DIMENSIONS: Record<

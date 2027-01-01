@@ -11,7 +11,7 @@ const SCENES = [
   { start: 20, end: 24, tag: "CAPTURE 06 / CONSISTENCY" },
   { start: 24, end: 28, tag: "CAPTURE 07 / COLLABORATION" },
   { start: 28, end: 32, tag: "CAPTURE 08 / AFTER HOURS" },
-  { start: 32, end: 40, tag: "CAPTURE 09 / CAMERA ROLL" },
+  { start: 32, end: 36, tag: "CAPTURE 09 / CAMERA ROLL" },
 ];
 
 function makeBookCoverTexture(name: string, pct: number, color: string): THREE.CanvasTexture {
@@ -469,6 +469,7 @@ export class YearbookEngine {
       ]
     );
     clockFace.rotation.x = Math.PI / 2;
+    clockFace.rotation.y = Math.PI / 2;
     clockFace.position.set(-5.0, 2.2, -3.14);
     clockFace.name = "clockFace";
     this.scene.add(clockFace);
@@ -704,6 +705,8 @@ export class YearbookEngine {
     if (laptopBaseObj) laptopBaseObj.visible = sIdx !== 8;
     const kbGroupObj = this.scene.getObjectByName("kbGroup");
     if (kbGroupObj) kbGroupObj.visible = sIdx !== 8;
+    const archiveGroupObj = this.scene.getObjectByName("archiveGroup");
+    if (archiveGroupObj) archiveGroupObj.visible = sIdx !== 8;
     const pinboardGroupObj = this.scene.getObjectByName("pinboardGroup");
     if (pinboardGroupObj) pinboardGroupObj.visible = sIdx === 6;
     const streakCalObj = this.scene.getObjectByName("streakCal");
@@ -756,7 +759,21 @@ export class YearbookEngine {
       const sCtx = snap.getContext("2d")!;
       sCtx.fillStyle = "#f4f1e8";
       sCtx.fillRect(0, 0, 256, 256);
-      sCtx.drawImage(this.glCanvas, 16, 16, 224, 184);
+      sCtx.drawImage(this.glCanvas, 16, 16, 224, 180);
+      const captions = [
+        `@${this.data.username}`,
+        `${this.data.commitsCount.toLocaleString()} commits`,
+        `${this.data.totalContributions.toLocaleString()} contribs`,
+        `${this.data.topLanguages[0]?.name ?? "Code"} ${this.data.topLanguages[0]?.percentage ?? 0}%`,
+        `${this.data.publicRepos.toLocaleString()} repos`,
+        `${this.data.bestStreak}d streak`,
+        `${(this.data.prsCount > 0 ? this.data.prsCount : this.data.followers).toLocaleString()} ${this.data.prsCount > 0 ? "PRs" : "followers"}`,
+        `${this.data.peakHourLabel || "10 PM"} peak`,
+      ];
+      sCtx.fillStyle = "#272c29";
+      sCtx.font = "700 22px monospace";
+      sCtx.textAlign = "center";
+      sCtx.fillText(captions[sIdx] ?? "", 128, 232, 224);
       const tex = new THREE.CanvasTexture(snap);
       tex.colorSpace = THREE.SRGBColorSpace;
       const mesh = this.photoMeshes[sIdx];
