@@ -174,15 +174,39 @@ function makeLaptopScreenTexture(data: YearbookData): THREE.CanvasTexture {
   ctx.font = "500 32px monospace";
   ctx.fillText(`@${data.username} · ${data.yearsOnGitHub} yrs on GitHub`, 64, 232);
 
-  // Mini contribution grid
-  const palette = ["#161b22", "#0e4429", "#006d32", "#26a641", "#39d353"];
-  for (let col = 0; col < 36; col++) {
-    for (let row = 0; row < 7; row++) {
-      const lvl = data.dailyLevels[col * 7 + row] ?? 0;
-      ctx.fillStyle = palette[lvl] ?? palette[0];
-      ctx.fillRect(64 + col * 24, 300 + row * 24, 18, 18);
-    }
-  }
+  // Top Repository & Key Stats (no duplicate contribution graph)
+  ctx.fillStyle = "#161b22";
+  ctx.fillRect(64, 280, 896, 290);
+  ctx.strokeStyle = "#30363d";
+  ctx.lineWidth = 3;
+  ctx.strokeRect(64, 280, 896, 290);
+
+  ctx.fillStyle = "#3fb950";
+  ctx.font = "600 24px monospace";
+  ctx.fillText("FEATURED REPOSITORY", 96, 336);
+
+  ctx.fillStyle = "#e6edf3";
+  ctx.font = "700 44px sans-serif";
+  ctx.fillText(data.topRepo?.name ?? `${data.publicRepos} Public Repos`, 96, 398, 830);
+
+  ctx.fillStyle = "#8b949e";
+  ctx.font = "500 28px monospace";
+  ctx.fillText(
+    data.topRepo
+      ? `★ ${data.topRepo.stars.toLocaleString()} stars  ·  ${data.topRepo.language || "Code"}  ·  ${data.followers.toLocaleString()} followers`
+      : `${data.totalStars.toLocaleString()} stars  ·  ${data.followers.toLocaleString()} followers`,
+    96,
+    462,
+    830
+  );
+
+  ctx.fillStyle = "#58a6ff";
+  ctx.font = "600 24px monospace";
+  ctx.fillText(
+    `Top language: ${data.topLanguages[0]?.name ?? "Code"} (${data.topLanguages[0]?.percentage ?? 0}%)`,
+    96,
+    522
+  );
 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -671,10 +695,9 @@ export class YearbookEngine {
       k.position.y = sIdx === 1 && wave > 0.7 ? 0.035 : 0.06;
     });
 
-    // Day/night lighting transition for Streak (Scene 06) & After Hours (Scene 08)
-    const isNight = sIdx === 7 || (sIdx === 5 && Math.sin(timeInSeconds * 2.5) < 0);
-    this.sunLight.intensity = isNight ? 0.35 : 1.9;
-    this.deskLampLight.intensity = isNight ? 2.8 : 0.2;
+    // Consistent warm studio lighting across all scenes
+    this.sunLight.intensity = 1.9;
+    this.deskLampLight.intensity = sIdx === 7 ? 0.6 : 0.2;
 
     // Clock hand rotates to peakHour
     this.clockHand.rotation.z = -((this.data.peakHour % 12) / 12) * Math.PI * 2;
@@ -688,14 +711,17 @@ export class YearbookEngine {
     if (sIdx === 8) {
       const finaleT = Math.min(1, (timeInSeconds - 32) / 2.2);
       const ease = 1 - Math.pow(1 - finaleT, 3);
+      const isPort = aspectRatio === "9:16" || aspectRatio === "4:5";
       this.photoMeshes.forEach((p, idx) => {
-        const col = idx % 4;
-        const row = Math.floor(idx / 4);
+        const col = isPort ? idx % 2 : idx % 4;
+        const row = isPort ? Math.floor(idx / 2) : Math.floor(idx / 4);
         const stagger = Math.min(1, Math.max(0, (ease * 1.4) - idx * 0.05));
+        const baseX = isPort ? -0.46 + col * 0.92 : -1.35 + col * 0.9;
+        const baseZ = isPort ? -1.18 + row * 0.92 : -0.25 + row * 1.05;
         p.position.set(
-          -1.35 + col * 0.9,
+          baseX,
           0.02 + idx * 0.002 + (1 - stagger) * 0.35,
-          -0.25 + row * 1.05 + (1 - stagger) * 0.6
+          baseZ + (1 - stagger) * 0.6
         );
       });
     }
@@ -723,13 +749,13 @@ export class YearbookEngine {
     const camTargets: [number, number, number, number, number, number][] = [
       [-0.8, 1.5, 3.0 * distScale, -0.8, 0.45, 0.0],  // 01: Instant camera + laptop
       [1.8, 0.85, 2.0 * distScale, 1.8, 0.08, 0.8],   // 02: Mechanical keyboard macro
-      [0, 2.2, 2.7 * distScale, 0, 2.2, -3.1],        // 03: Wall contribution calendar
+      [0, 2.2, aspectRatio === "9:16" ? 9.2 : 2.7 * distScale, 0, 2.2, -3.1],        // 03: Wall contribution calendar
       [3.64, 0.75, 1.2 * distScale, 3.64, 0.5, -1.6], // 04: Programming bookshelf
-      [1.6, 2.1 * distScale, -0.45, 1.6, 0.05, -0.8], // 05: Project archive overhead
-      [2.8, 1.3 * distScale, 2.1, 2.8, 0.25, 0.6],    // 06: Time-lapse mug & lamp
-      [-2.2, 1.15, -0.9 * distScale, -2.2, 1.15, -3.1], // 07: Collaboration pinboard
-      [-5.0, 2.2, -1.3 * distScale, -5.0, 2.2, -3.1], // 08: After hours clock
-      [0, 4.2 * distScale, 0.6, 0, 0, 0],             // 09: Top-down collage finale
+      [1.6, aspectRatio === "9:16" ? 3.8 : 2.1 * distScale, -0.45, 1.6, 0.05, -0.8], // 05: Project archive overhead
+      [aspectRatio === "9:16" ? 3.25 : 2.8, aspectRatio === "9:16" ? 1.5 : 1.3 * distScale, aspectRatio === "9:16" ? 2.8 : 2.1, aspectRatio === "9:16" ? 3.25 : 2.8, 0.28, 0.55],    // 06: Time-lapse mug & streak calendar
+      [-2.2, 1.15, aspectRatio === "9:16" ? 1.6 : -0.9 * distScale, -2.2, 1.15, -3.1], // 07: Collaboration pinboard
+      [-5.0, 2.2, aspectRatio === "9:16" ? 0.6 : -1.3 * distScale, -5.0, 2.2, -3.1], // 08: After hours clock
+      [0, aspectRatio === "9:16" ? 7.0 : 4.2 * distScale, 0.6, 0, 0, 0],             // 09: Top-down collage finale
     ];
 
     const curr = camTargets[sIdx];
@@ -748,6 +774,18 @@ export class YearbookEngine {
       THREE.MathUtils.lerp(curr[4], next[4], smooth),
       THREE.MathUtils.lerp(curr[5], next[5], smooth)
     );
+
+    // Ensure all 8 Polaroid textures are captured even when seeking directly to Scene 09
+    if (sIdx === 8 && this.capturedPhotos.some((c) => !c)) {
+      for (let i = 0; i < 8; i++) {
+        if (!this.capturedPhotos[i]) {
+          this.renderFrame(SCENES[i].start + 1.0, aspectRatio);
+        }
+      }
+      // Re-apply Scene 09 state after capturing
+      this.renderFrame(timeInSeconds, aspectRatio);
+      return;
+    }
 
     this.renderer.render(this.scene, this.camera);
 
@@ -874,16 +912,16 @@ export class YearbookEngine {
 
     ctx.textAlign = isCentered ? "center" : "left";
     const textX = isCentered ? w / 2 : pad;
+    const targetBig = Math.round(unit * (sIdx === 8 ? 0.08 : isPortrait ? 0.12 : 0.105));
+    const bigSize = fitFontSize(ctx, info.big, maxTextW, targetBig, "700", "sans-serif");
+
     const startY = isBottom
-      ? h - pad * 2.3
+      ? h - (isPortrait ? pad * 2.8 : pad * 1.8) - bigSize * 0.95 - unit * 0.12
       : sIdx === 8
         ? pad * 0.55
         : isPortrait
           ? pad * 1.45
           : pad * 1.05;
-
-    const targetBig = Math.round(unit * (sIdx === 8 ? 0.08 : isPortrait ? 0.12 : 0.105));
-    const bigSize = fitFontSize(ctx, info.big, maxTextW, targetBig, "700", "sans-serif");
     ctx.fillStyle = "#f4f1e8";
     ctx.font = `700 ${bigSize}px sans-serif`;
     ctx.fillText(info.big, textX, startY + bigSize * 0.95);

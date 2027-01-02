@@ -71,6 +71,8 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
 
   // Slideshow preview data URL & preloaded avatar
   const [slidePreviewUrl, setSlidePreviewUrl] = useState<string>("");
+  const [shareModal, setShareModal] = useState<"instagram" | "x" | "linkedin" | null>(null);
+  const [copiedShare, setCopiedShare] = useState(false);
   const [avatarImg, setAvatarImg] = useState<HTMLImageElement | null>(null);
 
   useEffect(() => {
@@ -200,41 +202,9 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
     }
   };
 
-  const sharePoster = async (platform: "instagram" | "x" | "linkedin") => {
-    const canvas = renderPosterCanvas(data, 7, aspect, 1, avatarImg);
-    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, "image/png"));
-    if (!blob) return;
-    const file = new File([blob], `github-wrapped-${data.username}.png`, { type: "image/png" });
-    if (navigator.share && navigator.canShare?.({ files: [file] })) {
-      try {
-        await navigator.share({ files: [file], title: `GitHub Wrapped (${data.rangeLabel})` });
-        return;
-      } catch {
-        // fall through
-      }
-    }
-    if (navigator.clipboard && typeof ClipboardItem !== "undefined") {
-      try {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-      } catch {
-        // ignore
-      }
-    }
-    if (platform === "instagram") {
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.download = `github-wrapped-${data.username}.png`;
-      link.href = url;
-      link.click();
-      URL.revokeObjectURL(url);
-      return;
-    }
-    const text = `GitHub Wrapped (${data.rangeLabel}): ${data.totalContributions.toLocaleString()} contributions and a ${data.bestStreak}-day streak. https://github.com/${data.username}`;
-    const target =
-      platform === "x"
-        ? `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`
-        : `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
-    window.open(target, "_blank", "noopener,noreferrer");
+  const sharePoster = (platform: "instagram" | "x" | "linkedin") => {
+    setCopiedShare(false);
+    setShareModal(platform);
   };
 
   if (!mounted) {
@@ -525,7 +495,7 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
 
             <div className="border-t border-[#d0d7de] pt-4 dark:border-[#30363d]">
               <Link
-                href="/wrapped"
+                href="/"
                 className="group flex items-center justify-between rounded-lg border border-[#d0d7de] bg-[#ffffff] px-3.5 py-2.5 text-xs font-semibold text-[#1f2328] shadow-xs transition hover:border-[#1f883d]/50 hover:bg-[#f6f8fa] dark:border-[#30363d] dark:bg-[#1c2128] dark:text-[#e6edf3] dark:hover:border-[#3fb950]/50 dark:hover:bg-[#21262d]"
               >
                 <span>Unwrap another user</span>
@@ -537,6 +507,112 @@ export default function UnwrapStudio({ data }: { data: GitHubWrappedData }) {
           </aside>
         </div>
       </main>
+
+      {shareModal && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-md"
+          onClick={() => setShareModal(null)}
+        >
+          <div
+            className="w-full max-w-md space-y-5 rounded-2xl border border-[#d0d7de] bg-[#ffffff] p-6 shadow-2xl dark:border-[#30363d] dark:bg-[#161b22]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between border-b border-[#d0d7de] pb-4 dark:border-[#30363d]">
+              <div>
+                <span className="inline-block rounded-full bg-[#1f883d]/10 px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[#1f883d] dark:bg-[#2ea043]/15 dark:text-[#3fb950]">
+                  #GitHubWrapped
+                </span>
+                <h2 className="mt-1.5 text-xl font-bold tracking-tight text-[#1f2328] dark:text-[#e6edf3]">
+                  How to Share
+                </h2>
+                <p className="mt-0.5 text-xs text-[#656d76] dark:text-[#8b949e]">
+                  Share your {data.rangeLabel} {mode === "video" ? "video" : "poster"} on{" "}
+                  {shareModal === "instagram" ? "Instagram" : shareModal === "x" ? "X" : "LinkedIn"}.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShareModal(null)}
+                aria-label="Close"
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-xs text-[#656d76] transition hover:bg-[#f6f8fa] hover:text-[#1f2328] dark:text-[#8b949e] dark:hover:bg-[#21262d] dark:hover:text-[#e6edf3]"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className="space-y-3">
+              <div className="flex items-start gap-3 rounded-xl border border-[#d0d7de] bg-[#f6f8fa] p-3.5 dark:border-[#30363d] dark:bg-[#0d1117]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1f883d] font-mono text-xs font-bold text-white dark:bg-[#238636]">
+                  1
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#1f2328] dark:text-[#e6edf3]">
+                    Download your {mode === "video" ? "video" : "poster"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={mode === "video" ? handleExportVideo : downloadCurrentSlide}
+                    className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#d0d7de] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#1f2328] transition hover:bg-[#eaeef2] dark:border-[#30363d] dark:bg-[#161b22] dark:text-[#e6edf3] dark:hover:bg-[#21262d]"
+                  >
+                    Download {mode === "video" ? "(.webm)" : "(.png)"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-xl border border-[#d0d7de] bg-[#f6f8fa] p-3.5 dark:border-[#30363d] dark:bg-[#0d1117]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1f883d] font-mono text-xs font-bold text-white dark:bg-[#238636]">
+                  2
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#1f2328] dark:text-[#e6edf3]">
+                    Start a new post on {shareModal === "instagram" ? "Instagram" : shareModal === "x" ? "X" : "LinkedIn"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const url =
+                        shareModal === "instagram"
+                          ? "https://www.instagram.com/"
+                          : shareModal === "x"
+                            ? "https://twitter.com/compose/post"
+                            : "https://www.linkedin.com/feed/";
+                      window.open(url, "_blank", "noopener,noreferrer");
+                    }}
+                    className="mt-2 inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#1f883d] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1a7f37] dark:bg-[#238636] dark:hover:bg-[#2ea043]"
+                  >
+                    Open {shareModal === "instagram" ? "Instagram" : shareModal === "x" ? "X" : "LinkedIn"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-start gap-3 rounded-xl border border-[#d0d7de] bg-[#f6f8fa] p-3.5 dark:border-[#30363d] dark:bg-[#0d1117]">
+                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#1f883d] font-mono text-xs font-bold text-white dark:bg-[#238636]">
+                  3
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-semibold text-[#1f2328] dark:text-[#e6edf3]">
+                    Upload &amp; paste your caption
+                  </p>
+                  <p className="mt-2 whitespace-pre-line rounded-lg border border-[#d0d7de] bg-[#ffffff] p-2.5 font-mono text-[11px] leading-relaxed text-[#656d76] dark:border-[#30363d] dark:bg-[#161b22] dark:text-[#8b949e]">
+                    {`Wrapped up my ${data.rangeLabel} on GitHub!\n\n• ${data.totalContributions.toLocaleString()} contributions\n• ${data.bestStreak}-day longest streak\n• Top language: ${data.topLanguages[0]?.name ?? "Code"}\n\nhttps://github.com/${data.username}\n#GitHubWrapped`}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const caption = `Wrapped up my ${data.rangeLabel} on GitHub!\n\n• ${data.totalContributions.toLocaleString()} contributions\n• ${data.bestStreak}-day longest streak\n• Top language: ${data.topLanguages[0]?.name ?? "Code"}\n\nhttps://github.com/${data.username}\n#GitHubWrapped`;
+                      navigator.clipboard.writeText(caption).catch(() => {});
+                      setCopiedShare(true);
+                    }}
+                    className="mt-2.5 inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[#d0d7de] bg-[#ffffff] px-3 py-1.5 text-xs font-semibold text-[#1f2328] transition hover:bg-[#eaeef2] dark:border-[#30363d] dark:bg-[#161b22] dark:text-[#e6edf3] dark:hover:bg-[#21262d]"
+                  >
+                    {copiedShare ? "Copied!" : "Copy Caption"}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
